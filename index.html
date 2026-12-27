@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoMazee — Discover & Rate Street Food & Pop-ups</title>
+  <title>GoMazee — Discover Street Food & Pop-ups</title>
   <script>
     const s1 = document.createElement('script');
     s1.src = 'https://cdn.' + 'tailwindcss.com';
@@ -14,144 +14,228 @@
     s2.onload = () => {
       const s3 = document.createElement('script');
       s3.src = 'config.js';
-      s3.onload = () => fetchSpots();
+      s3.onload = () => initApp();
       document.body.appendChild(s3);
     };
     document.head.appendChild(s2);
   </script>
 </head>
-<body class="bg-stone-50 text-stone-800 font-sans min-h-screen">
+<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-10">
 
-  <!-- Header / Navbar -->
+  <!-- Navbar -->
   <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-4 shadow-md sticky top-0 z-20">
     <div class="max-w-md mx-auto flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-black tracking-tight">GoMazee 🍽️</h1>
-        <p class="text-xs text-orange-100">Har Bite Mein Asli Mazee</p>
+        <p class="text-xs text-orange-100" id="locText">Har Bite Mein Asli Mazee</p>
       </div>
-      <a href="add.html" class="bg-white text-orange-600 font-bold px-4 py-2 rounded-full text-sm shadow hover:bg-orange-50 active:scale-95 transition">
-        + Add Spot
-      </a>
+      <div class="flex items-center gap-1.5">
+        <a href="login.html" id="authBtn" class="bg-white/20 text-white px-3 py-2 rounded-full text-xs font-bold">👤 Sign Up</a>
+        <a href="add.html" class="bg-white text-orange-600 font-bold px-3.5 py-2 rounded-full text-xs shadow">+ Add Spot</a>
+      </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="max-w-md mx-auto p-4">
-    
-    <!-- Search Bar -->
-    <div class="relative mb-3">
-      <input 
-        type="text" 
-        id="searchInput" 
-        oninput="applyFilters()"
-        placeholder="Search area or food (e.g. Gupchup, Tiramisu, Smriti Nagar)..." 
-        class="w-full p-3.5 pl-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
-      />
+    <!-- Search + Separate Browse Menu Button -->
+    <div class="flex gap-2 mb-3">
+      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search food, area, stall..." class="w-full p-3 rounded-2xl bg-white border text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+      <button onclick="toggleMenuBox()" id="menuToggleBtn" class="bg-stone-900 text-white px-4 py-3 rounded-2xl text-xs font-bold whitespace-nowrap shadow">
+        🍔 Menu
+      </button>
     </div>
 
-    <!-- Category Filter Pills -->
-    <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-3 mb-3 text-xs font-semibold">
-      <button onclick="selectCategory('All', this)" class="cat-btn bg-orange-600 text-white px-4 py-2 rounded-full whitespace-nowrap shadow-sm">All</button>
-      <button onclick="selectCategory('Gupchup', this)" class="cat-btn bg-white text-stone-700 border border-stone-200 px-4 py-2 rounded-full whitespace-nowrap">Gupchup</button>
-      <button onclick="selectCategory('Momos', this)" class="cat-btn bg-white text-stone-700 border border-stone-200 px-4 py-2 rounded-full whitespace-nowrap">Momos</button>
-      <button onclick="selectCategory('Chaat', this)" class="cat-btn bg-white text-stone-700 border border-stone-200 px-4 py-2 rounded-full whitespace-nowrap">Chaat</button>
-      <button onclick="selectCategory('Desserts & Bakery', this)" class="cat-btn bg-white text-stone-700 border border-stone-200 px-4 py-2 rounded-full whitespace-nowrap">Desserts & Tiramisu</button>
-      <button onclick="selectCategory('Coffee & Drinks', this)" class="cat-btn bg-white text-stone-700 border border-stone-200 px-4 py-2 rounded-full whitespace-nowrap">Coffee & Drinks</button>
-      <button onclick="selectCategory('Other', this)" class="cat-btn bg-white text-stone-700 border border-stone-200 px-4 py-2 rounded-full whitespace-nowrap">Other</button>
+    <!-- Separate Food Categories Box (Click karne par khulega) -->
+    <div id="foodMenuBox" class="hidden bg-white p-4 rounded-2xl border border-orange-200 shadow-md mb-4">
+      <div class="flex justify-between items-center mb-2.5">
+        <span class="text-xs font-extrabold text-stone-800">🍽️ Browse by Street Food</span>
+        <button onclick="toggleMenuBox()" class="text-xs text-stone-400 font-bold">✕ Close</button>
+      </div>
+      <div id="catGrid" class="grid grid-cols-2 gap-2 text-xs font-semibold"></div>
     </div>
 
-    <!-- Loading & Status Message -->
+    <!-- Top Quick Bar: Active Filter + Sort -->
+    <div class="flex justify-between items-center mb-3">
+      <span id="activeFilterLabel" class="text-xs font-extrabold text-orange-700 bg-orange-100 px-3 py-1.5 rounded-full">
+        🔥 Popular & Nearby Picks
+      </span>
+      <select id="sortSelect" onchange="applyFilters()" class="p-2 rounded-xl bg-white border text-xs font-bold text-stone-700 outline-none">
+        <option value="recommended">✨ Near & Best</option>
+        <option value="popular">🔥 Most Popular</option>
+        <option value="nearest">📍 Nearest First</option>
+        <option value="newest">🆕 Latest</option>
+      </select>
+    </div>
+
     <div id="statusMsg" class="text-center text-stone-500 py-10 text-sm">Loading GoMazee spots... ⏳</div>
-
-    <!-- Spots Feed -->
     <div id="spotsFeed" class="space-y-4"></div>
-
   </main>
 
   <script>
-    let allSpots = [];
-    let activeCategory = 'All';
+    const CATEGORIES = [
+      { id: 'All', label: '🍽️ All Spots' },
+      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi (Breakfast)' },
+      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Gupchup, Chaat & Tikki' },
+      { id: 'Momos', label: '🥡 Momos' },
+      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa, Kachori & Pakoda' },
+      { id: 'South Indian', label: '🥞 South Indian (Idli, Dosa)' },
+      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature & Kulche' },
+      { id: 'Litti & Baati Chokha', label: '🔥 Litti / Baati Chokha' },
+      { id: 'Noodles & Chinese', label: '🍜 Noodles & Chinese' },
+      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Pav Bhaji, Vada Pav & Dabeli' },
+      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls, Paratha & Biryani' },
+      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori, Chaap & Tikka' },
+      { id: 'Desserts & Bakery', label: '🍰 Desserts & Tiramisu' },
+      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream, Falooda & Kulfi' },
+      { id: 'Chai & Bun Maska', label: '☕ Chai & Bun Maska' },
+      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee, Shakes & Juices' },
+      { id: 'Pizza, Burgers & Fries', label: '🍕 Pizza, Burgers & Fries' },
+      { id: 'Egg & Omelette Stalls', label: '🍳 Egg Rolls & Omelette' },
+      { id: 'Other', label: '✨ Other Street Food' }
+    ];
 
-    async function fetchSpots() {
-      const statusMsg = document.getElementById('statusMsg');
-      try {
-        const { data, error } = await supabaseClient
-          .from('spots')
-          .select('*')
-          .order('created_at', { ascending: false });
+    let allSpots = [], activeCat = 'All', uLat = null, uLng = null;
 
-        if (error) throw error;
-
-        allSpots = data || [];
-        if (allSpots.length === 0) {
-          statusMsg.innerHTML = "Abhi koi spot add nahi hua hai.<br>Pehla spot add karne ke liye <b>+ Add Spot</b> dabayein!";
-        } else {
-          statusMsg.style.display = 'none';
-          renderSpots(allSpots);
-        }
-      } catch (err) {
-        console.error(err);
-        statusMsg.innerHTML = "⚠️ Data load karne mein dikkat aayi: " + err.message;
-      }
+    function buildMenuGrid() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = "text-left p-2.5 rounded-xl border bg-stone-50 hover:bg-orange-50 hover:border-orange-300 transition";
+        btn.textContent = c.label;
+        btn.onclick = () => {
+          activeCat = c.id;
+          document.getElementById('activeFilterLabel').textContent = c.id === 'All' ? '🔥 Popular & Nearby Picks' : c.label;
+          document.getElementById('foodMenuBox').classList.add('hidden');
+          applyFilters();
+        };
+        grid.appendChild(btn);
+      });
     }
 
-    function selectCategory(category, btnElement) {
-      activeCategory = category;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.className = "cat-btn bg-white text-stone-700 border border-stone-200 px-4 py-2 rounded-full whitespace-nowrap";
-      });
-      btnElement.className = "cat-btn bg-orange-600 text-white px-4 py-2 rounded-full whitespace-nowrap shadow-sm";
+    function toggleMenuBox() {
+      document.getElementById('foodMenuBox').classList.toggle('hidden');
+    }
+
+    async function initApp() {
+      buildMenuGrid();
+      const { data } = await supabaseClient.auth.getUser();
+      if (data && data.user) {
+        const meta = data.user.user_metadata && data.user.user_metadata.full_name;
+        document.getElementById('authBtn').textContent = "👋 " + (meta || data.user.email.split('@')[0]);
+      }
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          uLat = pos.coords.latitude;
+          uLng = pos.coords.longitude;
+          document.getElementById('locText').textContent = "📍 GPS Active • Nearby picks";
+          applyFilters();
+        });
+      }
+      const res = await supabaseClient.from('spots').select('*').order('created_at', { ascending: false });
+      allSpots = res.data || [];
       applyFilters();
     }
 
-    function applyFilters() {
-      const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = allSpots.filter(spot => {
-        const matchesCat = activeCategory === 'All' || spot.category === activeCategory;
-        const matchesSearch = 
-          spot.spot_name.toLowerCase().includes(query) ||
-          spot.area.toLowerCase().includes(query) ||
-          spot.category.toLowerCase().includes(query) ||
-          (spot.review && spot.review.toLowerCase().includes(query));
-        return matchesCat && matchesSearch;
-      });
-      renderSpots(filtered);
+    function calcKm(lat1, lon1, lat2, lon2) {
+      if (!lat1 || !lon1 || !lat2 || !lon2) return null;
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function renderSpots(spots) {
-      const feed = document.getElementById('spotsFeed');
-      const statusMsg = document.getElementById('statusMsg');
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const sort = document.getElementById('sortSelect').value;
 
-      if (spots.length === 0 && allSpots.length > 0) {
-        feed.innerHTML = '';
-        statusMsg.style.display = 'block';
-        statusMsg.innerText = "Is search ya category mein koi spot nahi mila 🔍";
+      let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
+        const catOk = activeCat === 'All' || s.category === activeCat;
+        const qOk = s.spot_name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.menu_items && s.menu_items.toLowerCase().includes(q));
+        return catOk && qOk;
+      });
+
+      if (sort === 'recommended') list.sort((a, b) => ((b.rating * 2) + (b.likes || 0) - (b.dist ? b.dist * 0.5 : 0)) - ((a.rating * 2) + (a.likes || 0) - (a.dist ? a.dist * 0.5 : 0)));
+      else if (sort === 'popular') list.sort((a, b) => ((b.likes || 0) + b.rating) - ((a.likes || 0) + a.rating));
+      else if (sort === 'nearest') list.sort((a, b) => (a.dist ?? 9999) - (b.dist ?? 9999));
+
+      render(list);
+    }
+
+    async function likeSpot(e, id, likes) {
+      e.stopPropagation();
+      if (localStorage.getItem('like_' + id)) return alert("Pehle hi like kar chuke hain!");
+      localStorage.setItem('like_' + id, '1');
+      const s = allSpots.find(x => x.id === id);
+      if (s) s.likes = (likes || 0) + 1;
+      applyFilters();
+      await supabaseClient.from('spots').update({ likes: (likes || 0) + 1 }).eq('id', id);
+    }
+
+    function render(list) {
+      const feed = document.getElementById('spotsFeed');
+      const msg = document.getElementById('statusMsg');
+      feed.innerHTML = '';
+
+      if (list.length === 0) {
+        msg.style.display = 'block';
+        msg.textContent = allSpots.length === 0 ? "Abhi koi spot nahi hai. + Add Spot dabayein!" : "Is category mein abhi koi spot nahi hai 🔍";
         return;
       }
+      msg.style.display = 'none';
 
-      statusMsg.style.display = 'none';
-      feed.innerHTML = spots.map(spot => `
-        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
-          <img src="${spot.image_url}" alt="${escapeHtml(spot.spot_name)}" loading="lazy" class="w-full h-52 object-cover bg-stone-100" />
-          <div class="p-4">
-            <div class="flex justify-between items-start gap-2">
-              <h2 class="text-lg font-bold text-stone-900 leading-snug">${escapeHtml(spot.spot_name)}</h2>
-              <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0">
-                ⭐ ${spot.rating}/5
-              </span>
-            </div>
-            <p class="text-xs text-stone-500 mt-1 font-medium">
-              📍 ${escapeHtml(spot.area)} • <span class="text-orange-600 font-bold">${escapeHtml(spot.category)}</span>
-            </p>
-            ${spot.review ? `<p class="text-sm text-stone-600 mt-2.5 bg-stone-50 p-2.5 rounded-xl border border-stone-100">"${escapeHtml(spot.review)}"</p>` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
+      list.forEach(s => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl shadow-sm border overflow-hidden cursor-pointer";
+        card.onclick = () => window.location.assign("spot.html?id=" + s.id);
 
-    function escapeHtml(text) {
-      if (!text) return '';
-      return text.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+        const imgWrap = document.createElement('div');
+        imgWrap.className = "bg-stone-900 flex justify-center";
+        const img = document.createElement('img');
+        img.src = s.image_url;
+        img.className = "w-full max-h-72 object-contain";
+        imgWrap.appendChild(img);
+
+        const body = document.createElement('div');
+        body.className = "p-4 space-y-2";
+
+        const top = document.createElement('div');
+        top.className = "flex justify-between items-start gap-2";
+        const title = document.createElement('h2');
+        title.className = "text-lg font-bold text-stone-900";
+        title.textContent = s.spot_name;
+        const rate = document.createElement('span');
+        rate.className = "bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0";
+        rate.textContent = "⭐ " + s.rating + "/5";
+        top.append(title, rate);
+
+        const meta = document.createElement('p');
+        meta.className = "text-xs text-stone-500 font-medium";
+        meta.textContent = "📍 " + s.area + " • " + s.category + (s.dist !== null ? " • " + s.dist.toFixed(1) + " km" : "");
+
+        const foot = document.createElement('div');
+        foot.className = "flex justify-between items-center pt-2 border-t text-xs font-bold";
+        const lbtn = document.createElement('button');
+        lbtn.className = "bg-orange-50 text-orange-700 px-3 py-1.5 rounded-xl";
+        lbtn.textContent = "🔥 " + (s.likes || 0) + " Likes";
+        lbtn.onclick = (e) => likeSpot(e, s.id, s.likes);
+
+        const linkTxt = document.createElement('span');
+        linkTxt.className = "text-orange-600";
+        linkTxt.textContent = "Menu & Reviews →";
+        foot.append(lbtn, linkTxt);
+
+        body.append(top, meta);
+        if (s.review) {
+          const rev = document.createElement('p');
+          rev.className = "text-xs text-stone-600 bg-stone-50 p-2.5 rounded-xl border";
+          rev.textContent = '"' + s.review + '"';
+          body.appendChild(rev);
+        }
+        body.appendChild(foot);
+
+        card.append(imgWrap, body);
+        feed.appendChild(card);
+      });
     }
   </script>
 </body>
