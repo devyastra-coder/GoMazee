@@ -4,13 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Drop a Spot — GoMazee</title>
-    <script>
+  <script>
     const tw = document.createElement('script');
     tw.src = 'https://cdn.' + 'tailwindcss.com';
     document.head.appendChild(tw);
-  </script>
 
-  <script>
     const s2 = document.createElement('script');
     s2.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
     s2.onload = () => {
@@ -37,7 +35,7 @@
 
     <form id="spotForm" class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200/80 space-y-4">
       
-      <!-- 1. Custom Aesthetic Photo Upload Box -->
+      <!-- 1. Photo Upload -->
       <div>
         <label class="block text-xs font-extrabold mb-1.5 text-stone-700">1. Food ya Stall ka Aesthetic Shot 📸</label>
         <label for="photoInput" class="block border-2 border-dashed border-orange-300 bg-orange-50/60 hover:bg-orange-50 rounded-2xl p-5 text-center cursor-pointer transition">
@@ -51,42 +49,29 @@
         <input type="file" id="photoInput" accept="image/*" required onchange="previewImg(event)" class="hidden" />
       </div>
 
-      <!-- 2. Spot Name -->
+      <!-- 2. Category (Gen-Z Slang + Custom Other Box) -->
       <div>
-        <label class="block text-xs font-extrabold mb-1 text-stone-700">2. Spot / Stall ka Naam</label>
-        <input type="text" id="spotName" placeholder="e.g. Raju Momos Corner / Sharma Chaat" required class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500" />
-      </div>
-
-      <!-- 3. Clean White Category Selector -->
-      <div>
-        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">3. Kya Milta Hai Yahan?</label>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">2. Craving Check — Scene Kya Hai? 🤤</label>
         <input type="hidden" id="category" value="Momos" />
         <button type="button" onclick="toggleCatPicker()" class="w-full p-3 border border-orange-200 rounded-xl text-sm bg-orange-50/50 flex justify-between items-center font-bold text-stone-800">
           <span id="catSelectedText">🥡 Momos</span>
-          <span class="text-xs text-orange-600 font-extrabold">Change ▼</span>
+          <span class="text-xs text-orange-600 font-extrabold">Pick Vibe ▼</span>
         </button>
         <div id="catPickerGrid" class="hidden mt-2 p-2.5 bg-white border border-stone-200 rounded-2xl shadow-lg grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto"></div>
+        
+        <!-- Custom Category Input (Jab 'Other' select ho) -->
+        <input type="text" id="customCatInput" placeholder="Apni dish / category likho (e.g. Kulhad Pizza, Shawarma)" class="hidden w-full mt-2 p-2.5 border border-orange-300 bg-orange-50/40 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-orange-500" />
       </div>
 
-      <!-- 4. Pan-India Area & City + GPS -->
+      <!-- 3. Spot Name -->
       <div>
-        <label class="block text-xs font-extrabold mb-1 text-stone-700">4. Area & City (Pan-India 🌍)</label>
-        <input type="text" id="areaInput" placeholder="e.g. Civic Center, Bhilai / Koramangala, Bangalore" required class="w-full p-3 border rounded-xl text-sm mb-2 outline-none focus:ring-2 focus:ring-orange-500" />
-        <button type="button" id="gpsBtn" onclick="getGPS()" class="w-full py-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition">
-          📍 Pin Exact GPS Location (Recommended)
-        </button>
-        <p id="gpsOk" class="hidden text-xs text-emerald-600 font-bold mt-1.5">✅ GPS Pinned! Log map se seedha pahunch jayenge.</p>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">3. Spot / Stall ka Naam</label>
+        <input type="text" id="spotName" placeholder="e.g. Raju Momos Corner / Sharma Chaat" required class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500" />
       </div>
 
-      <!-- 5. Menu & Damage -->
+      <!-- 4. Interactive Gen-Z Star Rating -->
       <div>
-        <label class="block text-xs font-extrabold mb-1 text-stone-700">5. Must-Try Items & Damage (Optional)</label>
-        <textarea id="menuInput" rows="3" placeholder="Tandoori Momos - ₹80&#10;Masala Dosa - ₹60" class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500"></textarea>
-      </div>
-
-      <!-- 6. Interactive Gen-Z Star Rating -->
-      <div>
-        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">6. Vibe & Taste Rating</label>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">4. Vibe & Taste Rating ⭐</label>
         <input type="hidden" id="ratingInput" value="5" />
         <div class="bg-stone-50 border rounded-2xl p-3 text-center space-y-1.5">
           <div id="starRow" class="flex justify-center gap-2 text-2xl">
@@ -100,6 +85,22 @@
         </div>
       </div>
 
+      <!-- 5. Menu & Damage -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">5. Must-Try Items & Damage (Optional)</label>
+        <textarea id="menuInput" rows="3" placeholder="Tandoori Momos - ₹80&#10;Masala Dosa - ₹60" class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+      </div>
+
+      <!-- 6. Pan-India Area & City + GPS -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">6. Area & City (Pan-India 🌍)</label>
+        <input type="text" id="areaInput" placeholder="e.g. Civic Center, Bhilai / Koramangala, Bangalore" required class="w-full p-3 border rounded-xl text-sm mb-2 outline-none focus:ring-2 focus:ring-orange-500" />
+        <button type="button" id="gpsBtn" onclick="getGPS()" class="w-full py-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition">
+          📍 Pin Exact GPS Location (Recommended)
+        </button>
+        <p id="gpsOk" class="hidden text-xs text-emerald-600 font-bold mt-1.5">✅ GPS Pinned! Log map se seedha pahunch jayenge.</p>
+      </div>
+
       <!-- 7. Short Review -->
       <div>
         <label class="block text-xs font-extrabold mb-1 text-stone-700">7. Spill the Tea (Short Review)</label>
@@ -111,6 +112,122 @@
       </button>
     </form>
   </main>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drop a Spot — GoMazee</title>
+  <script>
+    const tw = document.createElement('script');
+    tw.src = 'https://cdn.' + 'tailwindcss.com';
+    document.head.appendChild(tw);
+
+    const s2 = document.createElement('script');
+    s2.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+    s2.onload = () => {
+      const s3 = document.createElement('script');
+      s3.src = 'config.js';
+      s3.onload = () => checkUser();
+      document.body.appendChild(s3);
+    };
+    document.head.appendChild(s2);
+  </script>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-10">
+
+  <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-4 flex items-center gap-3 sticky top-0 z-10 shadow-sm">
+    <a href="index.html" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">← Back</a>
+    <h1 id="pageTitle" class="text-base font-extrabold">Drop a GoMazee Spot 🚀</h1>
+  </header>
+
+  <main class="max-w-md mx-auto p-4">
+    <div id="loginTip" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-2xl mb-3 text-xs text-amber-900 flex justify-between items-center">
+      <span>Baad mein edit karne ke liye Sign Up karke spot drop karein!</span>
+      <a href="login.html" class="bg-amber-600 text-white px-3 py-1 rounded-lg font-bold shrink-0">Sign Up</a>
+    </div>
+
+    <form id="spotForm" class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200/80 space-y-4">
+      
+      <!-- 1. Photo Upload -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">1. Food ya Stall ka Aesthetic Shot 📸</label>
+        <label for="photoInput" class="block border-2 border-dashed border-orange-300 bg-orange-50/60 hover:bg-orange-50 rounded-2xl p-5 text-center cursor-pointer transition">
+          <div id="uploadPlaceholder" class="space-y-1">
+            <div class="text-2xl">📸✨</div>
+            <p class="text-xs font-bold text-orange-700">Tap karke photo drop karo</p>
+            <p class="text-[11px] text-stone-400">Clear food ya stall photo best lagti hai</p>
+          </div>
+          <img id="preview" class="hidden w-full max-h-56 object-contain bg-stone-900 rounded-xl mx-auto" />
+        </label>
+        <input type="file" id="photoInput" accept="image/*" required onchange="previewImg(event)" class="hidden" />
+      </div>
+
+      <!-- 2. Category (Gen-Z Slang + Custom Other Box) -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">2. Craving Check — Scene Kya Hai? 🤤</label>
+        <input type="hidden" id="category" value="Momos" />
+        <button type="button" onclick="toggleCatPicker()" class="w-full p-3 border border-orange-200 rounded-xl text-sm bg-orange-50/50 flex justify-between items-center font-bold text-stone-800">
+          <span id="catSelectedText">🥡 Momos</span>
+          <span class="text-xs text-orange-600 font-extrabold">Pick Vibe ▼</span>
+        </button>
+        <div id="catPickerGrid" class="hidden mt-2 p-2.5 bg-white border border-stone-200 rounded-2xl shadow-lg grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto"></div>
+        
+        <!-- Custom Category Input (Jab 'Other' select ho) -->
+        <input type="text" id="customCatInput" placeholder="Apni dish / category likho (e.g. Kulhad Pizza, Shawarma)" class="hidden w-full mt-2 p-2.5 border border-orange-300 bg-orange-50/40 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-orange-500" />
+      </div>
+
+      <!-- 3. Spot Name -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">3. Spot / Stall ka Naam</label>
+        <input type="text" id="spotName" placeholder="e.g. Raju Momos Corner / Sharma Chaat" required class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+      </div>
+
+      <!-- 4. Interactive Gen-Z Star Rating -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">4. Vibe & Taste Rating ⭐</label>
+        <input type="hidden" id="ratingInput" value="5" />
+        <div class="bg-stone-50 border rounded-2xl p-3 text-center space-y-1.5">
+          <div id="starRow" class="flex justify-center gap-2 text-2xl">
+            <button type="button" onclick="setRating(1)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(2)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(3)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(4)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(5)" class="star-btn transition transform active:scale-90">⭐</button>
+          </div>
+          <p id="ratingLabel" class="text-xs font-extrabold text-orange-600">5/5 — Absolute Must-Try 🔥</p>
+        </div>
+      </div>
+
+      <!-- 5. Menu & Damage -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">5. Must-Try Items & Damage (Optional)</label>
+        <textarea id="menuInput" rows="3" placeholder="Tandoori Momos - ₹80&#10;Masala Dosa - ₹60" class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+      </div>
+
+      <!-- 6. Pan-India Area & City + GPS -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">6. Area & City (Pan-India 🌍)</label>
+        <input type="text" id="areaInput" placeholder="e.g. Civic Center, Bhilai / Koramangala, Bangalore" required class="w-full p-3 border rounded-xl text-sm mb-2 outline-none focus:ring-2 focus:ring-orange-500" />
+        <button type="button" id="gpsBtn" onclick="getGPS()" class="w-full py-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition">
+          📍 Pin Exact GPS Location (Recommended)
+        </button>
+        <p id="gpsOk" class="hidden text-xs text-emerald-600 font-bold mt-1.5">✅ GPS Pinned! Log map se seedha pahunch jayenge.</p>
+      </div>
+
+      <!-- 7. Short Review -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">7. Spill the Tea (Short Review)</label>
+        <textarea id="reviewInput" rows="2" placeholder="Taste, hygiene, aur crowd kaisa tha? ✨" class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-orange-600 to-amber-600 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md active:scale-98 transition">
+        Drop Spot Live 🚀
+      </button>
+    </form>
+  </main>
+
   <script>
     const RATING_TEXTS = {
       5: "5/5 — Absolute Must-Try 🔥",
@@ -138,7 +255,7 @@
       { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee & Shakes' },
       { id: 'Pizza, Burgers & Fries', label: '🍕 Burgers & Fries' },
       { id: 'Egg & Omelette Stalls', label: '🍳 Egg & Omelette' },
-      { id: 'Other', label: '✨ Other Street Food' }
+      { id: 'Other', label: '✨ Other / Apna Likho' }
     ];
 
     let lat = null, lng = null, ownerEmail = null, existingImageUrl = null;
@@ -159,6 +276,16 @@
           document.getElementById('category').value = c.id;
           document.getElementById('catSelectedText').textContent = c.label;
           grid.classList.add('hidden');
+
+          const customInput = document.getElementById('customCatInput');
+          if (c.id === 'Other') {
+            customInput.classList.remove('hidden');
+            customInput.required = true;
+            customInput.focus();
+          } else {
+            customInput.classList.add('hidden');
+            customInput.required = false;
+          }
         };
         grid.appendChild(btn);
       });
@@ -194,9 +321,17 @@
       if (error || !data) return alert("Spot load nahi ho paya!");
 
       document.getElementById('spotName').value = data.spot_name || '';
-      const catObj = ADD_CATEGORIES.find(c => c.id === data.category) || { id: data.category || 'Other', label: data.category || '✨ Other Street Food' };
-      document.getElementById('category').value = catObj.id;
-      document.getElementById('catSelectedText').textContent = catObj.label;
+      const matched = ADD_CATEGORIES.find(c => c.id === data.category);
+      if (matched && matched.id !== 'Other') {
+        document.getElementById('category').value = matched.id;
+        document.getElementById('catSelectedText').textContent = matched.label;
+      } else {
+        document.getElementById('category').value = 'Other';
+        document.getElementById('catSelectedText').textContent = '✨ Other / Apna Likho';
+        const customInput = document.getElementById('customCatInput');
+        customInput.classList.remove('hidden');
+        customInput.value = data.category || '';
+      }
 
       document.getElementById('areaInput').value = data.area || '';
       document.getElementById('menuInput').value = data.menu_items || '';
@@ -278,9 +413,14 @@
           finalImageUrl = urlData.publicUrl;
         }
 
+        const selectedCat = document.getElementById('category').value;
+        const finalCategory = (selectedCat === 'Other')
+          ? (document.getElementById('customCatInput').value.trim() || 'Other')
+          : selectedCat;
+
         const spotData = {
           spot_name: document.getElementById('spotName').value.trim(),
-          category: document.getElementById('category').value,
+          category: finalCategory,
           area: document.getElementById('areaInput').value.trim(),
           menu_items: document.getElementById('menuInput').value.trim(),
           rating: parseInt(document.getElementById('ratingInput').value),
@@ -292,7 +432,7 @@
         if (editId) {
           const { error: dbErr } = await supabaseClient.from('spots').update(spotData).eq('id', editId);
           if (dbErr) throw dbErr;
-          alert("yayy taste ki ek aur jagah! ✅");
+          alert("Spot Update Ho Gaya! ✅");
           window.location.assign(`./spot.html?id=${editId}`);
         } else {
           spotData.is_open = true;
@@ -300,7 +440,7 @@
           spotData.owner_email = ownerEmail;
           const { error: dbErr } = await supabaseClient.from('spots').insert([spotData]);
           if (dbErr) throw dbErr;
-          alert("yayy taste ki ek aur jagah! ✅");
+          alert("Spot Live Ho Gaya! 🎉🔥");
           window.location.assign("./index.html");
         }
       } catch (err) {
@@ -312,3 +452,4 @@
   </script>
 </body>
 </html>
+
