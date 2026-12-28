@@ -24,8 +24,12 @@
 
   <header class="bg-orange-600 text-white p-4 flex justify-between items-center sticky top-0 z-10">
     <a href="index.html" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">← Back</a>
-    <h1 class="font-bold text-sm truncate" id="title">Spot Details</h1>
-    <button id="editBtn" onclick="toggleEdit()" class="hidden bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold">✏️ Edit</button>
+    <h1 class="font-bold text-sm truncate px-2" id="title">Spot Details</h1>
+    
+    <div id="ownerControls" class="hidden flex gap-1.5 shrink-0">
+      <button onclick="toggleEdit()" class="bg-white text-orange-600 px-2.5 py-1 rounded-full text-xs font-bold">✏️ Edit</button>
+      <button onclick="deleteSpot()" class="bg-red-600 text-white border border-white/40 px-2.5 py-1 rounded-full text-xs font-bold">🗑️ Delete</button>
+    </div>
   </header>
 
   <main class="max-w-md mx-auto p-4 space-y-4">
@@ -44,12 +48,23 @@
       </div>
     </div>
 
-    <div id="editBox" class="hidden bg-orange-50 p-4 rounded-2xl border border-orange-200 space-y-2">
-      <p class="text-xs font-bold text-orange-900">✏️ Edit Listing (Owner Only)</p>
+    <div id="editBox" class="hidden bg-orange-50 p-4 rounded-2xl border border-orange-200 space-y-2.5">
+      <div class="flex justify-between items-center">
+        <p class="text-xs font-bold text-orange-900">✏️ Edit Listing (Owner Only)</p>
+        <button onclick="toggleEdit()" class="text-xs text-stone-500 font-bold">✕ Close</button>
+      </div>
       <input id="editName" class="w-full p-2 border rounded-xl text-xs bg-white" placeholder="Spot Name" />
       <input id="editArea" class="w-full p-2 border rounded-xl text-xs bg-white" placeholder="Area" />
+      <select id="editRating" class="w-full p-2 border rounded-xl text-xs bg-white">
+        <option value="5">⭐⭐⭐⭐⭐ (5 - worth it)</option>
+        <option value="4">⭐⭐⭐⭐ (4 - accha hai)</option>
+        <option value="3">⭐⭐⭐ (3 - kaam chal jayega)</option>
+        <option value="2">⭐⭐ (2 - utna pasand nhi aaya)</option>
+        <option value="1">⭐ (1 - regret)</option>
+      </select>
       <textarea id="editMenu" rows="3" class="w-full p-2 border rounded-xl text-xs bg-white" placeholder="Menu (e.g. Dosa - ₹60)"></textarea>
-      <button onclick="saveEdit()" class="w-full bg-orange-600 text-white font-bold py-2 rounded-xl text-xs">Save Changes</button>
+      <textarea id="editReview" rows="2" class="w-full p-2 border rounded-xl text-xs bg-white" placeholder="Short Review"></textarea>
+      <button id="saveEditBtn" onclick="saveEdit()" class="w-full bg-orange-600 text-white font-bold py-2.5 rounded-xl text-xs">Save Changes ✅</button>
     </div>
 
     <div class="bg-white p-4 rounded-2xl border shadow-sm">
@@ -72,15 +87,22 @@
       <div id="revList" class="space-y-2"></div>
     </div>
   </main>
-
   <script>
+    const OWNER_EMAIL = "bdduworkshop1229@gmail.com";
+
     const spotId = new URLSearchParams(window.location.search).get('id');
     let spotData = null;
+    let isOwner = false;
 
     async function loadSpot() {
       const { data: auth } = await supabaseClient.auth.getUser();
       const user = auth && auth.user ? auth.user : null;
-      if (user) document.getElementById('revName').value = user.email.split('@')[0];
+      if (user) {
+        document.getElementById('revName').value = user.email.split('@')[0];
+        if (user.email === OWNER_EMAIL) {
+          isOwner = true;
+        }
+      }
 
       const { data } = await supabaseClient.from('spots').select('*').eq('id', spotId).single();
       if (!data) return;
@@ -105,25 +127,65 @@
       menuBox.textContent = data.menu_items || "Menu abhi add nahi hua hai.";
       menuBox.style.whiteSpace = "pre-line";
 
-      if (user && data.owner_email === user.email) {
-        document.getElementById('editBtn').classList.remove('hidden');
-        document.getElementById('editName').value = data.spot_name;
-        document.getElementById('editArea').value = data.area;
+      if (isOwner) {
+        document.getElementById('ownerControls').classList.remove('hidden');
+        document.getElementById('editName').value = data.spot_name || "";
+        document.getElementById('editArea').value = data.area || "";
+        document.getElementById('editRating').value = data.rating || 5;
         document.getElementById('editMenu').value = data.menu_items || "";
+        document.getElementById('editReview').value = data.review || "";
       }
       loadReviews();
     }
 
-    function toggleEdit() { document.getElementById('editBox').classList.toggle('hidden'); }
+    function toggleEdit() {
+      document.getElementById('editBox').classList.toggle('hidden');
+    }
 
     async function saveEdit() {
-      await supabaseClient.from('spots').update({
-        spot_name: document.getElementById('editName').value,
-        area: document.getElementById('editArea').value,
-        menu_items: document.getElementById('editMenu').value
+      const btn = document.getElementById('saveEditBtn');
+      btn.disabled = true;
+      btn.textContent = "Saving... ⏳";
+
+      const { error } = await supabaseClient.from('spots').update({
+        spot_name: document.getElementById('editName').value.trim(),
+        area: document.getElementById('editArea').value.trim(),
+        rating: parseInt(document.getElementById('editRating').value),
+        menu_items: document.getElementById('editMenu').value.trim(),
+        review: document.getElementById('editReview').value.trim()
       }).eq('id', spotId);
-      alert("Updated!");
-      location.reload();
+
+      if (error) {
+        alert("Update error: " + error.message);
+        btn.disabled = false;
+        btn.textContent = "Save Changes ✅";
+      } else {
+        alert("Spot Updated! ✅");
+        location.reload();
+      }
+    }
+
+    async function deleteSpot() {
+      if (!confirm("Kya aap sach mein is spot ko permanently delete karna chahti hain?")) return;
+
+      try {
+        await supabaseClient.from('reviews').delete().eq('spot_id', spotId);
+
+        if (spotData && spotData.image_url) {
+          const fileName = spotData.image_url.split('/').pop();
+          if (fileName) {
+            await supabaseClient.storage.from('GoMazee photos').remove([fileName]);
+          }
+        }
+
+        const { error } = await supabaseClient.from('spots').delete().eq('id', spotId);
+        if (error) throw error;
+
+        alert("Spot delete ho gaya! 🗑️");
+        window.location.assign("./index.html");
+      } catch (err) {
+        alert("Delete error: " + err.message);
+      }
     }
 
     async function loadReviews() {
@@ -132,10 +194,29 @@
       list.innerHTML = '';
       (data || []).forEach(r => {
         const div = document.createElement('div');
-        div.className = "p-2.5 bg-stone-50 rounded-xl border text-xs";
-        div.textContent = "👤 " + r.user_name + " (⭐" + r.rating + "): " + r.comment;
+        div.className = "p-2.5 bg-stone-50 rounded-xl border text-xs flex justify-between items-center gap-2";
+        
+        const textSpan = document.createElement('span');
+        textSpan.textContent = "👤 " + r.user_name + " (⭐" + r.rating + "): " + r.comment;
+        div.appendChild(textSpan);
+
+        if (isOwner) {
+          const delRevBtn = document.createElement('button');
+          delRevBtn.textContent = "🗑️";
+          delRevBtn.className = "text-red-500 hover:text-red-700 font-bold shrink-0 px-1";
+          delRevBtn.onclick = () => deleteReview(r.id);
+          div.appendChild(delRevBtn);
+        }
+
         list.appendChild(div);
       });
+    }
+
+    async function deleteReview(reviewId) {
+      if (!confirm("Yeh review delete karein?")) return;
+      const { error } = await supabaseClient.from('reviews').delete().eq('id', reviewId);
+      if (error) alert("Error: " + error.message);
+      else loadReviews();
     }
 
     document.getElementById('revForm').onsubmit = async (e) => {
