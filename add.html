@@ -292,7 +292,7 @@
         if (editId) {
           const { error: dbErr } = await supabaseClient.from('spots').update(spotData).eq('id', editId);
           if (dbErr) throw dbErr;
-          alert("Spot Update Ho Gaya! ✅");
+          alert("yayy taste ki ek aur jagah! ✅");
           window.location.assign(`./spot.html?id=${editId}`);
         } else {
           spotData.is_open = true;
@@ -300,7 +300,7 @@
           spotData.owner_email = ownerEmail;
           const { error: dbErr } = await supabaseClient.from('spots').insert([spotData]);
           if (dbErr) throw dbErr;
-          alert("Spot Live Ho Gaya! 🎉🔥");
+          alert("yayy taste ki ek aur jagah! ✅");
           window.location.assign("./index.html");
         }
       } catch (err) {
