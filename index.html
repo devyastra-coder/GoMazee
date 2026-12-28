@@ -4,15 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GoMazee — Discover Street Food & Pop-ups Across India</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <meta name="google-site-verification" content="EivqP58In8Ea6G8VClBm15ESNtylzAkaVGq3VDSqwFg" />
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
-
+  <meta name="google-site-verification" content="EivqP58In8Ea6G8VClBm15ESNtylzAkaVGq3VDSqwFg" />
   <script>
+    const tw = document.createElement('script');
+    tw.src = 'https://cdn.' + 'tailwindcss.com';
+    document.head.appendChild(tw);
+
     const s2 = document.createElement('script');
     s2.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
     s2.onload = () => {
@@ -26,7 +27,6 @@
 </head>
 <body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-14">
 
-  <!-- Navbar -->
   <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-4 shadow-md sticky top-0 z-20">
     <div class="max-w-md mx-auto flex justify-between items-center">
       <div>
@@ -41,6 +41,15 @@
   </header>
 
   <main class="max-w-md mx-auto p-4">
+    <!-- Owner Only: Pending Approvals Box -->
+    <div id="pendingSection" class="hidden mb-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+      <div class="flex justify-between items-center">
+        <span class="text-xs font-black text-amber-900">🛡️ Pending Approvals (<span id="pendingCount">0</span>)</span>
+        <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">Owner Only</span>
+      </div>
+      <div id="pendingList" class="space-y-2.5"></div>
+    </div>
+
     <!-- Search + Menu Button -->
     <div class="flex gap-2 mb-3">
       <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search momos, chaat, city, ya vibe..." class="w-full p-3 rounded-2xl bg-white border text-sm outline-none focus:ring-2 focus:ring-orange-500 shadow-sm" />
@@ -49,10 +58,10 @@
       </button>
     </div>
 
-    <!-- Quick Pan-India Food Chips (Horizontal Scroll) -->
+    <!-- Quick Pan-India Food Chips -->
     <div id="quickChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
 
-    <!-- Dynamic City / Area Pills (Auto-generated from spots) -->
+    <!-- Dynamic City / Area Pills -->
     <div id="areaChips" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
 
     <!-- Full Food Categories Box -->
@@ -78,7 +87,7 @@
       </select>
     </div>
 
-    <!-- Loading Skeletons (Jab tak data load ho raha ho) -->
+    <!-- Loading Skeletons -->
     <div id="skeletonLoader" class="space-y-4">
       <div class="bg-white rounded-2xl border p-4 space-y-3 animate-pulse">
         <div class="h-44 bg-stone-200 rounded-xl"></div>
@@ -99,6 +108,9 @@
     <div id="spotsFeed" class="space-y-4"></div>
   </main>
   <script>
+    // YAHAN APNA ADMIN LOGIN EMAIL LIKHEIN:
+    const OWNER_EMAIL = "aapka-email@gmail.com";
+
     const CATEGORIES = [
       { id: 'All', label: '🍽️ All Spots', quick: true },
       { id: 'Momos', label: '🥡 Momos', quick: true },
@@ -129,7 +141,7 @@
       1: "⭐ 1 • Total Regret 💀"
     };
 
-    let allSpots = [], activeCat = 'All', activeArea = 'All', uLat = null, uLng = null;
+    let allSpots = [], activeCat = 'All', activeArea = 'All', uLat = null, uLng = null, isOwner = false;
 
     function buildMenus() {
       const grid = document.getElementById('catGrid');
@@ -197,6 +209,7 @@
       if (data && data.user) {
         const meta = data.user.user_metadata && data.user.user_metadata.full_name;
         document.getElementById('authBtn').textContent = "👋 " + (meta || data.user.email.split('@')[0]);
+        if (data.user.email === OWNER_EMAIL) isOwner = true;
       }
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
@@ -208,9 +221,58 @@
       }
       const res = await supabaseClient.from('spots').select('*').order('created_at', { ascending: false });
       document.getElementById('skeletonLoader').classList.add('hidden');
-      allSpots = res.data || [];
+
+      const rawSpots = res.data || [];
+      const pendingSpots = rawSpots.filter(s => s.is_approved === false);
+      allSpots = rawSpots.filter(s => s.is_approved !== false);
+
+      if (isOwner && pendingSpots.length > 0) {
+        renderPending(pendingSpots);
+      }
+
       buildAreaChips();
       applyFilters();
+    }
+
+    function renderPending(list) {
+      const box = document.getElementById('pendingSection');
+      const container = document.getElementById('pendingList');
+      document.getElementById('pendingCount').textContent = list.length;
+      box.classList.remove('hidden');
+      container.innerHTML = '';
+
+      list.forEach(s => {
+        const firstImg = (s.image_url || '').split(',')[0];
+        const row = document.createElement('div');
+        row.className = "bg-white p-3 rounded-xl border border-amber-200 flex items-center justify-between gap-2.5";
+        row.innerHTML = `
+          <img src="${firstImg}" class="w-12 h-12 rounded-lg object-cover bg-stone-900 shrink-0" />
+          <div class="min-w-0 flex-1 cursor-pointer" onclick="window.location.assign('spot.html?id=${s.id}')">
+            <p class="text-xs font-extrabold text-stone-900 truncate">${s.spot_name}</p>
+            <p class="text-[11px] text-stone-500 truncate">📍 ${s.area} • by ${s.owner_email ? s.owner_email.split('@')[0] : 'user'}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="approveSpot('${s.id}')" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">✅</button>
+            <button onclick="rejectSpot('${s.id}', '${s.image_url || ''}')" class="bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">🗑️</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    async function approveSpot(id) {
+      const { error } = await supabaseClient.from('spots').update({ is_approved: true }).eq('id', id);
+      if (error) return alert("Error: " + error.message);
+      alert("Spot Approved & Live! ✅");
+      location.reload();
+    }
+
+    async function rejectSpot(id, imgUrls) {
+      if (!confirm("Is pending spot ko reject karke delete karein?")) return;
+      const files = imgUrls.split(',').map(u => u.split('/').pop()).filter(Boolean);
+      if (files.length) await supabaseClient.storage.from('GoMazee photos').remove(files);
+      await supabaseClient.from('spots').delete().eq('id', id);
+      location.reload();
     }
     function calcKm(lat1, lon1, lat2, lon2) {
       if (!lat1 || !lon1 || !lat2 || !lon2) return null;
@@ -293,6 +355,8 @@
 
       list.forEach(s => {
         const isSaved = savedIds.includes(s.id);
+        const photos = (s.image_url || '').split(',').filter(Boolean);
+
         const card = document.createElement('div');
         card.className = "bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden cursor-pointer hover:shadow-md transition";
         card.onclick = () => window.location.assign("spot.html?id=" + s.id);
@@ -300,7 +364,7 @@
         const imgWrap = document.createElement('div');
         imgWrap.className = "bg-stone-900 flex justify-center relative";
         const img = document.createElement('img');
-        img.src = s.image_url;
+        img.src = photos[0] || '';
         img.loading = "lazy";
         img.className = "w-full max-h-72 object-contain";
         imgWrap.appendChild(img);
@@ -310,6 +374,13 @@
           distBadge.className = "absolute top-3 left-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm";
           distBadge.textContent = "📍 " + s.dist.toFixed(1) + " km away";
           imgWrap.appendChild(distBadge);
+        }
+
+        if (photos.length > 1) {
+          const photoBadge = document.createElement('span');
+          photoBadge.className = "absolute bottom-3 right-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm";
+          photoBadge.textContent = `📸 ${photos.length} Photos`;
+          imgWrap.appendChild(photoBadge);
         }
 
         const saveBtn = document.createElement('button');
@@ -333,7 +404,8 @@
 
         const meta = document.createElement('p');
         meta.className = "text-xs text-stone-500 font-semibold";
-        meta.textContent = "📍 " + s.area + " • " + s.category;
+        const dropper = s.owner_email ? ` • by @${s.owner_email.split('@')[0]}` : '';
+        meta.textContent = `📍 ${s.area} • ${s.category}${dropper}`;
 
         const foot = document.createElement('div');
         foot.className = "flex justify-between items-center pt-2.5 border-t text-xs font-bold gap-2";
