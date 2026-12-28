@@ -105,9 +105,94 @@
       </button>
     </form>
   </main>
-  <script>
+   <script>
     // YAHAN APNA ADMIN LOGIN EMAIL LIKHEIN:
     const OWNER_EMAIL = "bdduworkshop1229@gmail.com";
+
+    const RATING_TEXTS = {
+      5: "5/5 — Absolute Must-Try 🔥",
+      4: "4/5 — Solid Vibe 😋",
+      3: "3/5 — Mid / Kaam Chalau 😐",
+      2: "2/5 — Skip Karo 👎",
+      1: "1/5 — Total Regret 💀"
+    };
+
+    const ADD_CATEGORIES = [
+      { id: 'Momos', label: '🥡 Momos' },
+      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Chaat & Tikki' },
+      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi' },
+      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa & Kachori' },
+      { id: 'South Indian', label: '🥞 South Indian' },
+      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature' },
+      { id: 'Litti & Baati Chokha', label: '🔥 Litti Chokha' },
+      { id: 'Noodles & Chinese', label: '🍜 Chinese & Noodles' },
+      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Vada Pav & Sandwich' },
+      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls & Biryani' },
+      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori & Chaap' },
+      { id: 'Desserts & Bakery', label: '🍰 Desserts & Bakery' },
+      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream & Kulfi' },
+      { id: 'Chai & Bun Maska', label: '☕ Chai & Bun Maska' },
+      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee & Shakes' },
+      { id: 'Pizza, Burgers & Fries', label: '🍕 Burgers & Fries' },
+      { id: 'Egg & Omelette Stalls', label: '🍳 Egg & Omelette' },
+      { id: 'Other', label: '✨ Other / Apna Likho' }
+    ];
+
+    let lat = null, lng = null, ownerEmail = null, existingImageUrl = null;
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get('edit');
+
+    function toggleCatPicker() {
+      const grid = document.getElementById('catPickerGrid');
+      const current = document.getElementById('category').value;
+      grid.innerHTML = '';
+      ADD_CATEGORIES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "text-left p-2 rounded-xl text-xs font-bold border " +
+          (current === c.id ? "bg-orange-600 text-white border-orange-600" : "bg-stone-50 text-stone-700 border-stone-200");
+        btn.textContent = c.label;
+        btn.onclick = () => {
+          document.getElementById('category').value = c.id;
+          document.getElementById('catSelectedText').textContent = c.label;
+          grid.classList.add('hidden');
+
+          const customInput = document.getElementById('customCatInput');
+          if (c.id === 'Other') {
+            customInput.classList.remove('hidden');
+            customInput.required = true;
+            customInput.focus();
+          } else {
+            customInput.classList.add('hidden');
+            customInput.required = false;
+          }
+        };
+        grid.appendChild(btn);
+      });
+      grid.classList.toggle('hidden');
+    }
+
+    function setRating(val) {
+      document.getElementById('ratingInput').value = val;
+      document.getElementById('ratingLabel').textContent = RATING_TEXTS[val];
+      document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+        btn.style.opacity = (idx < val) ? "1" : "0.25";
+        btn.style.filter = (idx < val) ? "none" : "grayscale(100%)";
+      });
+    }
+
+    async function checkUser() {
+      setRating(5);
+      const { data } = await supabaseClient.auth.getUser();
+      if (!data || !data.user) {
+        alert("Spot drop karne ke liye pehle Sign In ya Sign Up karein! 🔐");
+        window.location.assign("./login.html");
+        return;
+      }
+      ownerEmail = data.user.email;
+      if (editId) loadSpotForEdit(editId);
+    }
+    async function loadSpotForEdit(id) {
       document.getElementById('pageTitle').textContent = "Edit GoMazee Spot ✏️";
       document.getElementById('submitBtn').textContent = "Save Changes ✅";
       document.getElementById('photoInput').removeAttribute('required');
@@ -151,7 +236,7 @@
         grid.classList.remove('hidden');
         document.getElementById('uploadPlaceholder').classList.add('hidden');
       }
-    
+    }
 
     function getGPS() {
       const btn = document.getElementById('gpsBtn');
@@ -248,7 +333,7 @@
         if (editId) {
           const { error: dbErr } = await supabaseClient.from('spots').update(spotData).eq('id', editId);
           if (dbErr) throw dbErr;
-          alert("Vibe Updated! ✅");
+          alert("Spot Updated! ✅");
           window.location.assign(`./spot.html?id=${editId}`);
         } else {
           spotData.is_open = true;
@@ -260,9 +345,9 @@
           if (dbErr) throw dbErr;
 
           if (isOwnerUser) {
-            alert("Vibe Dropped! 🎉🔥 Tera spot ab GoMazee par live hai!");
+            alert("Spot Added! 🍽️✨ Now live on GoMazee.");
           } else {
-            alert("Spot Submitted! 🙌🔥 Quick vibe check ke baad yeh live ho jayega.");
+            alert("Vibe Dropped! ✨ It'll be up on the feed right after a quick check.");
           }
           window.location.assign("./index.html");
         }
