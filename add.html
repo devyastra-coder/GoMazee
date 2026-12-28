@@ -3,79 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Add Spot — GoMazee</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <title>Drop a Spot — GoMazee</title>
+  <script src="https://tailwindcss.com"></script>
+  <script>
+    const s2 = document.createElement('script');
+    s2.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+    s2.onload = () => {
+      const s3 = document.createElement('script');
+      s3.src = 'config.js';
+      s3.onload = () => checkUser();
+      document.body.appendChild(s3);
+    };
+    document.head.appendChild(s2);
+  </script>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-10">
 
-    <script>
-    let lat = null, lng = null, ownerEmail = null;
-    let existingImageUrl = null;
+  <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-4 flex items-center gap-3 sticky top-0 z-10 shadow-sm">
+    <a href="index.html" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">← Back</a>
+    <h1 id="pageTitle" class="text-base font-extrabold">Drop a GoMazee Spot 🚀</h1>
+  </header>
+
+  <main class="max-w-md mx-auto p-4">
+    <div id="loginTip" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-2xl mb-3 text-xs text-amber-900 flex justify-between items-center">
+      <span>Baad mein edit karne ke liye Sign Up karke spot drop karein!</span>
+      <a href="login.html" class="bg-amber-600 text-white px-3 py-1 rounded-lg font-bold shrink-0">Sign Up</a>
+    </div>
+
+    <form id="spotForm" class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200/80 space-y-4">
+      
+      <!-- 1. Custom Aesthetic Photo Upload Box -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">1. Food ya Stall ka Aesthetic Shot 📸</label>
+        <label for="photoInput" class="block border-2 border-dashed border-orange-300 bg-orange-50/60 hover:bg-orange-50 rounded-2xl p-5 text-center cursor-pointer transition">
+          <div id="uploadPlaceholder" class="space-y-1">
+            <div class="text-2xl">📸✨</div>
+            <p class="text-xs font-bold text-orange-700">Tap karke photo drop karo</p>
+            <p class="text-[11px] text-stone-400">Clear food ya stall photo best lagti hai</p>
+          </div>
+          <img id="preview" class="hidden w-full max-h-56 object-contain bg-stone-900 rounded-xl mx-auto" />
+        </label>
+        <input type="file" id="photoInput" accept="image/*" required onchange="previewImg(event)" class="hidden" />
+      </div>
+
+      <!-- 2. Spot Name -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">2. Spot / Stall ka Naam</label>
+        <input type="text" id="spotName" placeholder="e.g. Raju Momos Corner / Sharma Chaat" required class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+      </div>
+
+      <!-- 3. Clean White Category Selector -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">3. Kya Milta Hai Yahan?</label>
+        <input type="hidden" id="category" value="Momos" />
+        <button type="button" onclick="toggleCatPicker()" class="w-full p-3 border border-orange-200 rounded-xl text-sm bg-orange-50/50 flex justify-between items-center font-bold text-stone-800">
+          <span id="catSelectedText">🥡 Momos</span>
+          <span class="text-xs text-orange-600 font-extrabold">Change ▼</span>
+        </button>
+        <div id="catPickerGrid" class="hidden mt-2 p-2.5 bg-white border border-stone-200 rounded-2xl shadow-lg grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto"></div>
+      </div>
+
+      <!-- 4. Pan-India Area & City + GPS -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">4. Area & City (Pan-India 🌍)</label>
+        <input type="text" id="areaInput" placeholder="e.g. Civic Center, Bhilai / Koramangala, Bangalore" required class="w-full p-3 border rounded-xl text-sm mb-2 outline-none focus:ring-2 focus:ring-orange-500" />
+        <button type="button" id="gpsBtn" onclick="getGPS()" class="w-full py-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition">
+          📍 Pin Exact GPS Location (Recommended)
+        </button>
+        <p id="gpsOk" class="hidden text-xs text-emerald-600 font-bold mt-1.5">✅ GPS Pinned! Log map se seedha pahunch jayenge.</p>
+      </div>
+
+      <!-- 5. Menu & Damage -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">5. Must-Try Items & Damage (Optional)</label>
+        <textarea id="menuInput" rows="3" placeholder="Tandoori Momos - ₹80&#10;Masala Dosa - ₹60" class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+      </div>
+
+      <!-- 6. Interactive Gen-Z Star Rating -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1.5 text-stone-700">6. Vibe & Taste Rating</label>
+        <input type="hidden" id="ratingInput" value="5" />
+        <div class="bg-stone-50 border rounded-2xl p-3 text-center space-y-1.5">
+          <div id="starRow" class="flex justify-center gap-2 text-2xl">
+            <button type="button" onclick="setRating(1)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(2)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(3)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(4)" class="star-btn transition transform active:scale-90">⭐</button>
+            <button type="button" onclick="setRating(5)" class="star-btn transition transform active:scale-90">⭐</button>
+          </div>
+          <p id="ratingLabel" class="text-xs font-extrabold text-orange-600">5/5 — Absolute Must-Try 🔥</p>
+        </div>
+      </div>
+
+      <!-- 7. Short Review -->
+      <div>
+        <label class="block text-xs font-extrabold mb-1 text-stone-700">7. Spill the Tea (Short Review)</label>
+        <textarea id="reviewInput" rows="2" placeholder="Taste, hygiene, aur crowd kaisa tha? ✨" class="w-full p-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-orange-600 to-amber-600 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md active:scale-98 transition">
+        Drop Spot Live 🚀
+      </button>
+    </form>
+  </main>
+  <script>
+    const RATING_TEXTS = {
+      5: "5/5 — Absolute Must-Try 🔥",
+      4: "4/5 — Solid Vibe 😋",
+      3: "3/5 — Mid / Kaam Chalau 😐",
+      2: "2/5 — Skip Karo 👎",
+      1: "1/5 — Total Regret 💀"
+    };
+
+    const ADD_CATEGORIES = [
+      { id: 'Momos', label: '🥡 Momos' },
+      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Chaat & Tikki' },
+      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi' },
+      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa & Kachori' },
+      { id: 'South Indian', label: '🥞 South Indian' },
+      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature' },
+      { id: 'Litti & Baati Chokha', label: '🔥 Litti Chokha' },
+      { id: 'Noodles & Chinese', label: '🍜 Chinese & Noodles' },
+      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Vada Pav & Sandwich' },
+      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls & Biryani' },
+      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori & Chaap' },
+      { id: 'Desserts & Bakery', label: '🍰 Desserts & Bakery' },
+      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream & Kulfi' },
+      { id: 'Chai & Bun Maska', label: '☕ Chai & Bun Maska' },
+      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee & Shakes' },
+      { id: 'Pizza, Burgers & Fries', label: '🍕 Burgers & Fries' },
+      { id: 'Egg & Omelette Stalls', label: '🍳 Egg & Omelette' },
+      { id: 'Other', label: '✨ Other Street Food' }
+    ];
+
+    let lat = null, lng = null, ownerEmail = null, existingImageUrl = null;
     const urlParams = new URLSearchParams(window.location.search);
-    const editId = urlParams.get('edit'); // Check karega ki edit mode hai ya nahi
+    const editId = urlParams.get('edit');
+
+    function toggleCatPicker() {
+      const grid = document.getElementById('catPickerGrid');
+      const current = document.getElementById('category').value;
+      grid.innerHTML = '';
+      ADD_CATEGORIES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "text-left p-2 rounded-xl text-xs font-bold border " +
+          (current === c.id ? "bg-orange-600 text-white border-orange-600" : "bg-stone-50 text-stone-700 border-stone-200");
+        btn.textContent = c.label;
+        btn.onclick = () => {
+          document.getElementById('category').value = c.id;
+          document.getElementById('catSelectedText').textContent = c.label;
+          grid.classList.add('hidden');
+        };
+        grid.appendChild(btn);
+      });
+      grid.classList.toggle('hidden');
+    }
+
+    function setRating(val) {
+      document.getElementById('ratingInput').value = val;
+      document.getElementById('ratingLabel').textContent = RATING_TEXTS[val];
+      document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+        btn.style.opacity = (idx < val) ? "1" : "0.25";
+        btn.style.filter = (idx < val) ? "none" : "grayscale(100%)";
+      });
+    }
 
     async function checkUser() {
+      setRating(5);
       const { data } = await supabaseClient.auth.getUser();
       if (data && data.user) {
         ownerEmail = data.user.email;
       } else {
         document.getElementById('loginTip').classList.remove('hidden');
       }
-
-      // Agar Edit mode hai toh purana data load karein
-      if (editId) {
-        loadSpotForEdit(editId);
-      }
+      if (editId) loadSpotForEdit(editId);
     }
 
     async function loadSpotForEdit(id) {
       document.getElementById('pageTitle').textContent = "Edit GoMazee Spot ✏️";
       document.getElementById('submitBtn').textContent = "Save Changes ✅";
-      document.getElementById('photoInput').removeAttribute('required'); // Edit mein photo optional rakhein
+      document.getElementById('photoInput').removeAttribute('required');
 
-      const { data, error } = await supabaseClient
-        .from('spots')
-        .select('*')
-        .eq('id', id)
-        .single();
+      const { data, error } = await supabaseClient.from('spots').select('*').eq('id', id).single();
+      if (error || !data) return alert("Spot load nahi ho paya!");
 
-      if (error || !data) {
-        alert("Spot load nahi ho paya!");
-        return;
-      }
-
-      // Form mein purana data bharein
       document.getElementById('spotName').value = data.spot_name || '';
-      document.getElementById('category').value = data.category || 'Other';
+      const catObj = ADD_CATEGORIES.find(c => c.id === data.category) || { id: data.category || 'Other', label: data.category || '✨ Other Street Food' };
+      document.getElementById('category').value = catObj.id;
+      document.getElementById('catSelectedText').textContent = catObj.label;
+
       document.getElementById('areaInput').value = data.area || '';
       document.getElementById('menuInput').value = data.menu_items || '';
-      document.getElementById('ratingInput').value = data.rating || 5;
+      setRating(data.rating || 5);
       document.getElementById('reviewInput').value = data.review || '';
-      
+
       lat = data.lat;
       lng = data.lng;
-      if (lat && lng) {
-        document.getElementById('gpsOk').classList.remove('hidden');
-      }
+      if (lat && lng) document.getElementById('gpsOk').classList.remove('hidden');
 
-      // Purani photo preview dikhayein
       if (data.image_url) {
         existingImageUrl = data.image_url;
         const p = document.getElementById('preview');
         p.src = data.image_url;
         p.classList.remove('hidden');
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
       }
     }
 
     function getGPS() {
       const btn = document.getElementById('gpsBtn');
-      btn.textContent = "Getting GPS... ⏳";
+      btn.textContent = "Pinning GPS... ⏳";
       navigator.geolocation.getCurrentPosition(pos => {
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
         btn.classList.add('hidden');
         document.getElementById('gpsOk').classList.remove('hidden');
       }, () => {
-        alert("Location permission allow karein.");
-        btn.textContent = "📍 Pin Current GPS Location";
+        alert("Browser settings se Location permission allow karein.");
+        btn.textContent = "📍 Pin Exact GPS Location (Recommended)";
       });
     }
 
@@ -85,6 +231,7 @@
       const p = document.getElementById('preview');
       p.src = URL.createObjectURL(file);
       p.classList.remove('hidden');
+      document.getElementById('uploadPlaceholder').classList.add('hidden');
     }
 
     function compress(file) {
@@ -111,12 +258,11 @@
       const btn = document.getElementById('submitBtn');
       const file = document.getElementById('photoInput').files[0];
       btn.disabled = true;
-      btn.textContent = editId ? "Updating... ⏳" : "Uploading... ⏳";
+      btn.textContent = editId ? "Updating Vibe... ⏳" : "Dropping Spot... ⏳";
 
       try {
         let finalImageUrl = existingImageUrl;
 
-        // Agar nayi photo select ki hai tabhi upload karein
         if (file) {
           const blob = await compress(file);
           const fileName = Date.now() + ".jpg";
@@ -139,208 +285,25 @@
         };
 
         if (editId) {
-          // UPDATE existing spot
-          const { error: dbErr } = await supabaseClient
-            .from('spots')
-            .update(spotData)
-            .eq('id', editId);
+          const { error: dbErr } = await supabaseClient.from('spots').update(spotData).eq('id', editId);
           if (dbErr) throw dbErr;
-
           alert("Spot Update Ho Gaya! ✅");
           window.location.assign(`./spot.html?id=${editId}`);
         } else {
-          // INSERT new spot
           spotData.is_open = true;
           spotData.likes = 0;
           spotData.owner_email = ownerEmail;
-
           const { error: dbErr } = await supabaseClient.from('spots').insert([spotData]);
           if (dbErr) throw dbErr;
-
-          alert("Spot Publish Ho Gaya! 🎉");
+          alert("Spot Live Ho Gaya! 🎉🔥");
           window.location.assign("./index.html");
         }
       } catch (err) {
         alert("Error: " + err.message);
         btn.disabled = false;
-        btn.textContent = editId ? "Save Changes ✅" : "Publish Spot 🚀";
-      }
-    };
-  </script>
-
-</head>
-<body class="bg-stone-50 text-stone-800 font-sans min-h-screen">
-
-  <header class="bg-orange-600 text-white p-4 flex items-center gap-3 sticky top-0 z-10">
-    <a href="index.html" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">← Back</a>
-    <h1 id="pageTitle" class="text-base font-bold">Add a GoMazee Spot</h1>
-  </header>
-
-  <main class="max-w-md mx-auto p-4">
-    <div id="loginTip" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl mb-3 text-xs text-amber-900 flex justify-between items-center">
-      <span>Edit lock ke liye Sign Up karke spot add karein!</span>
-      <a href="login.html" class="bg-amber-600 text-white px-3 py-1 rounded-lg font-bold">Sign Up</a>
-    </div>
-
-    <form id="spotForm" class="bg-white p-5 rounded-2xl shadow-sm border space-y-4">
-      <div>
-        <label class="block text-xs font-bold mb-1">1. Food ya Spot ki Photo 📸</label>
-        <input type="file" id="photoInput" accept="image/*" required onchange="previewImg(event)" class="w-full text-xs" />
-        <img id="preview" class="hidden mt-2 w-full max-h-52 object-contain bg-stone-900 rounded-xl" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">2. Spot / Stall ka Naam</label>
-        <input type="text" id="spotName" placeholder="e.g. Anna Dosa Corner / Bella Tiramisu" required class="w-full p-2.5 border rounded-xl text-sm" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">3. Category</label>
-          <select id="category" class="w-full p-2.5 border rounded-xl text-sm bg-white">
-          <option value="Poha & Jalebi">Poha & Jalebi (Breakfast)</option>
-          <option value="Gupchup, Chaat & Tikki">Gupchup, Chaat & Tikki</option>
-          <option value="Momos">Momos</option>
-          <option value="Samosa, Kachori & Pakoda">Samosa, Kachori & Pakoda</option>
-          <option value="South Indian">South Indian (Idli, Dosa, Vada)</option>
-          <option value="Chole Bhature & Kulche">Chole Bhature & Kulche</option>
-          <option value="Litti & Baati Chokha">Litti / Baati Chokha</option>
-          <option value="Noodles & Chinese">Noodles & Chinese</option>
-          <option value="Pav Bhaji, Vada Pav & Sandwich">Pav Bhaji, Vada Pav, Dabeli & Sandwich</option>
-          <option value="Rolls, Paratha & Biryani">Rolls, Paratha & Biryani</option>
-          <option value="Tandoori, Chaap & Tikka">Tandoori, Chaap & Tikka</option>
-          <option value="Desserts & Bakery">Desserts & Bakery (Tiramisu, Waffles)</option>
-          <option value="Ice Cream, Falooda & Kulfi">Ice Cream, Falooda & Kulfi</option>
-          <option value="Chai & Bun Maska">Chai & Bun Maska</option>
-          <option value="Coffee, Shakes & Juices">Coffee, Shakes & Juices</option>
-          <option value="Pizza, Burgers & Fries">Pizza, Burgers & Fries</option>
-          <option value="Egg & Omelette Stalls">Egg Rolls, Omelette & Bhurji</option>
-          <option value="Other">Other Street Food</option>
-        </select>
-
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">4. Area & GPS Location</label>
-        <input type="text" id="areaInput" placeholder="e.g. Civic Center, Smriti Nagar" required class="w-full p-2.5 border rounded-xl text-sm mb-2" />
-        <button type="button" id="gpsBtn" onclick="getGPS()" class="w-full py-2 rounded-xl border border-orange-300 bg-orange-50 text-orange-700 text-xs font-bold">
-          📍 Pin Current GPS Location
-        </button>
-        <p id="gpsOk" class="hidden text-xs text-emerald-600 font-bold mt-1">✅ GPS Location Saved!</p>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">5. Menu Items & Prices (Optional)</label>
-        <textarea id="menuInput" rows="3" placeholder="Masala Dosa - ₹60&#10;Idli Sambhar - ₹40" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">6. Rating</label>
-        <select id="ratingInput" class="w-full p-2.5 border rounded-xl text-sm bg-white">
-          <option value="5">⭐⭐⭐⭐⭐ (5 - worth it)</option>
-          <option value="4">⭐⭐⭐⭐ (4 - accha hai)</option>
-          <option value="3">⭐⭐⭐ (3 - kaam chal jayega)</option>
-          <option value="2">⭐⭐ (2 - utna pasand nhi aaya)</option>
-          <option value="1">⭐ (1 - regret)</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">7. Short Review (Optional)</label>
-        <textarea id="reviewInput" rows="2" placeholder="Taste aur hygiene kaisi thi?" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
-      </div>
-
-      <button type="submit" id="submitBtn" class="w-full bg-orange-600 text-white font-bold py-3 rounded-xl text-sm">
-        Publish Spot 🚀
-      </button>
-    </form>
-  </main>
-
-  <script>
-    let lat = null, lng = null, ownerEmail = null;
-
-    async function checkUser() {
-      const { data } = await supabaseClient.auth.getUser();
-      if (data && data.user) ownerEmail = data.user.email;
-      else document.getElementById('loginTip').classList.remove('hidden');
-    }
-
-    function getGPS() {
-      const btn = document.getElementById('gpsBtn');
-      btn.textContent = "Getting GPS... ⏳";
-      navigator.geolocation.getCurrentPosition(pos => {
-        lat = pos.coords.latitude;
-        lng = pos.coords.longitude;
-        btn.classList.add('hidden');
-        document.getElementById('gpsOk').classList.remove('hidden');
-      }, () => {
-        alert("Location permission allow karein.");
-        btn.textContent = "📍 Pin Current GPS Location";
-      });
-    }
-
-    function previewImg(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const p = document.getElementById('preview');
-      p.src = URL.createObjectURL(file);
-      p.classList.remove('hidden');
-    }
-
-    function compress(file) {
-      return new Promise(resolve => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = ev => {
-          const img = new Image();
-          img.src = ev.target.result;
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const scale = Math.min(1, 900 / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.75);
-          };
-        };
-      });
-    }
-
-    document.getElementById('spotForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submitBtn');
-      const file = document.getElementById('photoInput').files[0];
-      btn.disabled = true;
-      btn.textContent = "Uploading... ⏳";
-
-      try {
-        const blob = await compress(file);
-        const fileName = Date.now() + ".jpg";
-        const { error: upErr } = await supabaseClient.storage.from('GoMazee photos').upload(fileName, blob, { contentType: 'image/jpeg' });
-        if (upErr) throw upErr;
-
-        const { data: urlData } = supabaseClient.storage.from('GoMazee photos').getPublicUrl(fileName);
-
-        const { error: dbErr } = await supabaseClient.from('spots').insert([{
-          spot_name: document.getElementById('spotName').value.trim(),
-          category: document.getElementById('category').value,
-          area: document.getElementById('areaInput').value.trim(),
-          menu_items: document.getElementById('menuInput').value.trim(),
-          rating: parseInt(document.getElementById('ratingInput').value),
-          review: document.getElementById('reviewInput').value.trim(),
-          image_url: urlData.publicUrl,
-          lat, lng, is_open: true, likes: 0, owner_email: ownerEmail
-        }]);
-        if (dbErr) throw dbErr;
-
-        alert("Spot Publish Ho Gaya! 🎉");
-        window.location.assign("./index.html");
-      } catch (err) {
-        alert("Error: " + err.message);
-        btn.disabled = false;
-        btn.textContent = "Publish Spot 🚀";
+        btn.textContent = editId ? "Save Changes ✅" : "Drop Spot Live 🚀";
       }
     };
   </script>
 </body>
 </html>
-
