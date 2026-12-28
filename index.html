@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoMazee — Discover Street Food & Pop-ups</title>
+  <title>GoMazee — Discover Street Food & Pop-ups Across India</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
   <meta name="google-site-verification" content="EivqP58In8Ea6G8VClBm15ESNtylzAkaVGq3VDSqwFg" />
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 
   <script>
-    const s1 = document.createElement('script');
-    s1.src = 'https://cdn.' + 'tailwindcss.com';
-    document.head.appendChild(s1);
-
     const s2 = document.createElement('script');
     s2.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
     s2.onload = () => {
@@ -24,14 +24,14 @@
     document.head.appendChild(s2);
   </script>
 </head>
-<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-10">
+<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-14">
 
   <!-- Navbar -->
   <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-4 shadow-md sticky top-0 z-20">
     <div class="max-w-md mx-auto flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-black tracking-tight">GoMazee 🍽️</h1>
-        <p class="text-xs text-orange-100" id="locText">Har Bite Mein Asli Mazee</p>
+        <p class="text-xs text-orange-100" id="locText">Har Bite Mein Asli Mazee ✨</p>
       </div>
       <div class="flex items-center gap-1.5">
         <a href="login.html" id="authBtn" class="bg-white/20 text-white px-3 py-2 rounded-full text-xs font-bold">👤 Sign Up</a>
@@ -41,80 +41,150 @@
   </header>
 
   <main class="max-w-md mx-auto p-4">
-    <!-- Search + Separate Browse Menu Button -->
+    <!-- Search + Menu Button -->
     <div class="flex gap-2 mb-3">
-      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search food, area, stall..." class="w-full p-3 rounded-2xl bg-white border text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search momos, chaat, city, ya vibe..." class="w-full p-3 rounded-2xl bg-white border text-sm outline-none focus:ring-2 focus:ring-orange-500 shadow-sm" />
       <button onclick="toggleMenuBox()" id="menuToggleBtn" class="bg-stone-900 text-white px-4 py-3 rounded-2xl text-xs font-bold whitespace-nowrap shadow">
         🍔 Menu
       </button>
     </div>
 
-    <!-- Separate Food Categories Box (Click karne par khulega) -->
+    <!-- Quick Pan-India Food Chips (Horizontal Scroll) -->
+    <div id="quickChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+
+    <!-- Dynamic City / Area Pills (Auto-generated from spots) -->
+    <div id="areaChips" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+
+    <!-- Full Food Categories Box -->
     <div id="foodMenuBox" class="hidden bg-white p-4 rounded-2xl border border-orange-200 shadow-md mb-4">
       <div class="flex justify-between items-center mb-2.5">
-        <span class="text-xs font-extrabold text-stone-800">🍽️ Browse by Street Food</span>
+        <span class="text-xs font-extrabold text-stone-800">🍽️ Craving kya hai? Pick one</span>
         <button onclick="toggleMenuBox()" class="text-xs text-stone-400 font-bold">✕ Close</button>
       </div>
       <div id="catGrid" class="grid grid-cols-2 gap-2 text-xs font-semibold"></div>
     </div>
 
     <!-- Top Quick Bar: Active Filter + Sort -->
-    <div class="flex justify-between items-center mb-3">
-      <span id="activeFilterLabel" class="text-xs font-extrabold text-orange-700 bg-orange-100 px-3 py-1.5 rounded-full">
-        🔥 Popular & Nearby Picks
+    <div class="flex justify-between items-center mb-3 gap-2">
+      <span id="activeFilterLabel" class="text-xs font-extrabold text-orange-700 bg-orange-100 px-3 py-1.5 rounded-full truncate">
+        🔥 Trending & Nearby Picks
       </span>
-      <select id="sortSelect" onchange="applyFilters()" class="p-2 rounded-xl bg-white border text-xs font-bold text-stone-700 outline-none">
-        <option value="recommended">✨ Near & Best</option>
-        <option value="popular">🔥 Most Popular</option>
+      <select id="sortSelect" onchange="applyFilters()" class="p-2 rounded-xl bg-white border text-xs font-bold text-stone-700 outline-none shrink-0">
+        <option value="recommended">✨ Top & Near</option>
+        <option value="popular">🔥 Most Hyped</option>
         <option value="nearest">📍 Nearest First</option>
-        <option value="newest">🆕 Latest</option>
+        <option value="saved">🔖 Saved Gems</option>
+        <option value="newest">🆕 Fresh Drops</option>
       </select>
     </div>
 
-    <div id="statusMsg" class="text-center text-stone-500 py-10 text-sm">Loading GoMazee spots... ⏳</div>
+    <!-- Loading Skeletons (Jab tak data load ho raha ho) -->
+    <div id="skeletonLoader" class="space-y-4">
+      <div class="bg-white rounded-2xl border p-4 space-y-3 animate-pulse">
+        <div class="h-44 bg-stone-200 rounded-xl"></div>
+        <div class="h-4 bg-stone-200 rounded w-2/3"></div>
+        <div class="h-3 bg-stone-200 rounded w-1/2"></div>
+      </div>
+      <div class="bg-white rounded-2xl border p-4 space-y-3 animate-pulse">
+        <div class="h-44 bg-stone-200 rounded-xl"></div>
+        <div class="h-4 bg-stone-200 rounded w-3/4"></div>
+        <div class="h-3 bg-stone-200 rounded w-1/3"></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="statusMsg" class="hidden text-center bg-white border border-dashed border-orange-300 rounded-2xl p-8 my-4 space-y-3"></div>
+
+    <!-- Spots Feed -->
     <div id="spotsFeed" class="space-y-4"></div>
   </main>
-
   <script>
     const CATEGORIES = [
-      { id: 'All', label: '🍽️ All Spots' },
-      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi (Breakfast)' },
-      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Gupchup, Chaat & Tikki' },
-      { id: 'Momos', label: '🥡 Momos' },
-      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa, Kachori & Pakoda' },
-      { id: 'South Indian', label: '🥞 South Indian (Idli, Dosa)' },
-      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature & Kulche' },
-      { id: 'Litti & Baati Chokha', label: '🔥 Litti / Baati Chokha' },
-      { id: 'Noodles & Chinese', label: '🍜 Noodles & Chinese' },
-      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Pav Bhaji, Vada Pav & Dabeli' },
-      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls, Paratha & Biryani' },
-      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori, Chaap & Tikka' },
-      { id: 'Desserts & Bakery', label: '🍰 Desserts & Tiramisu' },
-      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream, Falooda & Kulfi' },
-      { id: 'Chai & Bun Maska', label: '☕ Chai & Bun Maska' },
-      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee, Shakes & Juices' },
-      { id: 'Pizza, Burgers & Fries', label: '🍕 Pizza, Burgers & Fries' },
-      { id: 'Egg & Omelette Stalls', label: '🍳 Egg Rolls & Omelette' },
-      { id: 'Other', label: '✨ Other Street Food' }
+      { id: 'All', label: '🍽️ All Spots', quick: true },
+      { id: 'Momos', label: '🥡 Momos', quick: true },
+      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Chaat & Golgappe', quick: true },
+      { id: 'South Indian', label: '🥞 South Indian', quick: true },
+      { id: 'Chai & Bun Maska', label: '☕ Chai & Snacks', quick: true },
+      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls & Biryani', quick: true },
+      { id: 'Desserts & Bakery', label: '🍰 Desserts', quick: true },
+      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi', quick: false },
+      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa & Kachori', quick: false },
+      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature', quick: false },
+      { id: 'Litti & Baati Chokha', label: '🔥 Litti Chokha', quick: false },
+      { id: 'Noodles & Chinese', label: '🍜 Chinese & Noodles', quick: false },
+      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Vada Pav & Chaat', quick: false },
+      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori & Chaap', quick: false },
+      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream & Kulfi', quick: false },
+      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee & Shakes', quick: false },
+      { id: 'Pizza, Burgers & Fries', label: '🍕 Burgers & Fries', quick: false },
+      { id: 'Egg & Omelette Stalls', label: '🍳 Egg & Omelette', quick: false },
+      { id: 'Other', label: '✨ Other Gems', quick: false }
     ];
 
-    let allSpots = [], activeCat = 'All', uLat = null, uLng = null;
+    const RATING_BADGES = {
+      5: "⭐ 5 • Absolute Must-Try 🔥",
+      4: "⭐ 4 • Solid Vibe 😋",
+      3: "⭐ 3 • Mid / Kaam Chalau 😐",
+      2: "⭐ 2 • Skip Karo 👎",
+      1: "⭐ 1 • Total Regret 💀"
+    };
 
-    function buildMenuGrid() {
+    let allSpots = [], activeCat = 'All', activeArea = 'All', uLat = null, uLng = null;
+
+    function buildMenus() {
       const grid = document.getElementById('catGrid');
+      const quick = document.getElementById('quickChips');
       grid.innerHTML = '';
+      quick.innerHTML = '';
+
       CATEGORIES.forEach(c => {
         const btn = document.createElement('button');
         btn.className = "text-left p-2.5 rounded-xl border bg-stone-50 hover:bg-orange-50 hover:border-orange-300 transition";
         btn.textContent = c.label;
+        btn.onclick = () => selectCategory(c.id, c.label);
+        grid.appendChild(btn);
+
+        if (c.quick) {
+          const chip = document.createElement('button');
+          chip.className = "px-3.5 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition " +
+            (activeCat === c.id ? "bg-orange-600 text-white border-orange-600 shadow-sm" : "bg-white text-stone-700 border-stone-200 hover:border-orange-300");
+          chip.textContent = c.label;
+          chip.onclick = () => selectCategory(c.id, c.label);
+          quick.appendChild(chip);
+        }
+      });
+    }
+
+    function buildAreaChips() {
+      const areaBox = document.getElementById('areaChips');
+      const areas = [...new Set(allSpots.map(s => s.area && s.area.trim()).filter(Boolean))];
+      if (areas.length <= 1) {
+        areaBox.classList.add('hidden');
+        return;
+      }
+      areaBox.classList.remove('hidden');
+      areaBox.innerHTML = '';
+
+      ['All', ...areas].forEach(area => {
+        const btn = document.createElement('button');
+        btn.className = "px-3 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap transition " +
+          (activeArea === area ? "bg-stone-900 text-white border-stone-900" : "bg-stone-100 text-stone-600 border-stone-200");
+        btn.textContent = area === 'All' ? "🌍 All Locations" : "📍 " + area;
         btn.onclick = () => {
-          activeCat = c.id;
-          document.getElementById('activeFilterLabel').textContent = c.id === 'All' ? '🔥 Popular & Nearby Picks' : c.label;
-          document.getElementById('foodMenuBox').classList.add('hidden');
+          activeArea = area;
+          buildAreaChips();
           applyFilters();
         };
-        grid.appendChild(btn);
+        areaBox.appendChild(btn);
       });
+    }
+
+    function selectCategory(id, label) {
+      activeCat = id;
+      document.getElementById('activeFilterLabel').textContent = id === 'All' ? '🔥 Trending & Nearby Picks' : label;
+      document.getElementById('foodMenuBox').classList.add('hidden');
+      buildMenus();
+      applyFilters();
     }
 
     function toggleMenuBox() {
@@ -122,7 +192,7 @@
     }
 
     async function initApp() {
-      buildMenuGrid();
+      buildMenus();
       const { data } = await supabaseClient.auth.getUser();
       if (data && data.user) {
         const meta = data.user.user_metadata && data.user.user_metadata.full_name;
@@ -132,15 +202,16 @@
         navigator.geolocation.getCurrentPosition(pos => {
           uLat = pos.coords.latitude;
           uLng = pos.coords.longitude;
-          document.getElementById('locText').textContent = "📍 GPS Active • Nearby picks";
+          document.getElementById('locText').textContent = "📍 GPS Live • Showing nearby gems";
           applyFilters();
         });
       }
       const res = await supabaseClient.from('spots').select('*').order('created_at', { ascending: false });
+      document.getElementById('skeletonLoader').classList.add('hidden');
       allSpots = res.data || [];
+      buildAreaChips();
       applyFilters();
     }
-
     function calcKm(lat1, lon1, lat2, lon2) {
       if (!lat1 || !lon1 || !lat2 || !lon2) return null;
       const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
@@ -148,14 +219,39 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function getSavedIds() {
+      try { return JSON.parse(localStorage.getItem('gomazee_saved') || '[]'); }
+      catch { return []; }
+    }
+
+    function toggleSave(e, id) {
+      e.stopPropagation();
+      let saved = getSavedIds();
+      if (saved.includes(id)) saved = saved.filter(x => x !== id);
+      else saved.push(id);
+      localStorage.setItem('gomazee_saved', JSON.stringify(saved));
+      applyFilters();
+    }
+
+    function shareWhatsApp(e, spot) {
+      e.stopPropagation();
+      const url = window.location.origin + "/spot.html?id=" + spot.id;
+      const text = `Yo! GoMazee par yeh crazy food spot check kar 🤤🔥\n*${spot.spot_name}* (${spot.area})\nVibe: ${RATING_BADGES[spot.rating] || spot.rating + '/5'}\nDekh yahan: ${url}`;
+      const waBase = 'https://api.' + 'https://whatsapp.com';
+      window.open(waBase + encodeURIComponent(text), "_blank");
+    }
+
     function applyFilters() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const sort = document.getElementById('sortSelect').value;
+      const savedIds = getSavedIds();
 
       let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
         const catOk = activeCat === 'All' || s.category === activeCat;
+        const areaOk = activeArea === 'All' || (s.area && s.area.trim() === activeArea);
+        const savedOk = sort !== 'saved' || savedIds.includes(s.id);
         const qOk = s.spot_name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.menu_items && s.menu_items.toLowerCase().includes(q));
-        return catOk && qOk;
+        return catOk && areaOk && savedOk && qOk;
       });
 
       if (sort === 'recommended') list.sort((a, b) => ((b.rating * 2) + (b.likes || 0) - (b.dist ? b.dist * 0.5 : 0)) - ((a.rating * 2) + (a.likes || 0) - (a.dist ? a.dist * 0.5 : 0)));
@@ -167,7 +263,7 @@
 
     async function likeSpot(e, id, likes) {
       e.stopPropagation();
-      if (localStorage.getItem('like_' + id)) return alert("Pehle hi like kar chuke hain!");
+      if (localStorage.getItem('like_' + id)) return alert("Aap pehle hi hype de chuke hain! 🔥");
       localStorage.setItem('like_' + id, '1');
       const s = allSpots.find(x => x.id === id);
       if (s) s.likes = (likes || 0) + 1;
@@ -178,60 +274,94 @@
     function render(list) {
       const feed = document.getElementById('spotsFeed');
       const msg = document.getElementById('statusMsg');
+      const savedIds = getSavedIds();
       feed.innerHTML = '';
 
       if (list.length === 0) {
-        msg.style.display = 'block';
-        msg.textContent = allSpots.length === 0 ? "Abhi koi spot nahi hai. + Add Spot dabayein!" : "Is category mein abhi koi spot nahi hai 🔍";
+        msg.classList.remove('hidden');
+        msg.innerHTML = allSpots.length === 0
+          ? `<div class="text-3xl">🍜👀</div>
+             <p class="text-sm font-bold text-stone-800">Yahan abhi सन्नाटा hai!</p>
+             <p class="text-xs text-stone-500">Apne sheher ka pehla hidden street food gem drop karo.</p>
+             <a href="add.html" class="inline-block bg-orange-600 text-white font-bold px-4 py-2 rounded-full text-xs shadow">+ Drop First Spot 🚀</a>`
+          : `<div class="text-3xl">🔍🍽️</div>
+             <p class="text-sm font-bold text-stone-800">Is filter mein koi spot nahi mila!</p>
+             <p class="text-xs text-stone-500">Koi aur category try karo ya khud naya spot add karo.</p>`;
         return;
       }
-      msg.style.display = 'none';
+      msg.classList.add('hidden');
 
       list.forEach(s => {
+        const isSaved = savedIds.includes(s.id);
         const card = document.createElement('div');
-        card.className = "bg-white rounded-2xl shadow-sm border overflow-hidden cursor-pointer";
+        card.className = "bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden cursor-pointer hover:shadow-md transition";
         card.onclick = () => window.location.assign("spot.html?id=" + s.id);
 
         const imgWrap = document.createElement('div');
-        imgWrap.className = "bg-stone-900 flex justify-center";
+        imgWrap.className = "bg-stone-900 flex justify-center relative";
         const img = document.createElement('img');
         img.src = s.image_url;
+        img.loading = "lazy";
         img.className = "w-full max-h-72 object-contain";
         imgWrap.appendChild(img);
 
+        if (s.dist !== null) {
+          const distBadge = document.createElement('span');
+          distBadge.className = "absolute top-3 left-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm";
+          distBadge.textContent = "📍 " + s.dist.toFixed(1) + " km away";
+          imgWrap.appendChild(distBadge);
+        }
+
+        const saveBtn = document.createElement('button');
+        saveBtn.className = "absolute top-3 right-3 bg-white/90 text-stone-900 text-xs font-bold px-2.5 py-1 rounded-full shadow";
+        saveBtn.textContent = isSaved ? "🔖 Saved" : "🤍 Save";
+        saveBtn.onclick = (e) => toggleSave(e, s.id);
+        imgWrap.appendChild(saveBtn);
+
         const body = document.createElement('div');
-        body.className = "p-4 space-y-2";
+        body.className = "p-4 space-y-2.5";
 
         const top = document.createElement('div');
         top.className = "flex justify-between items-start gap-2";
         const title = document.createElement('h2');
-        title.className = "text-lg font-bold text-stone-900";
+        title.className = "text-lg font-extrabold text-stone-900 leading-tight";
         title.textContent = s.spot_name;
         const rate = document.createElement('span');
-        rate.className = "bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0";
-        rate.textContent = "⭐ " + s.rating + "/5";
+        rate.className = "bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2.5 py-1 rounded-lg shrink-0";
+        rate.textContent = RATING_BADGES[s.rating] || ("⭐ " + s.rating + "/5");
         top.append(title, rate);
 
         const meta = document.createElement('p');
-        meta.className = "text-xs text-stone-500 font-medium";
-        meta.textContent = "📍 " + s.area + " • " + s.category + (s.dist !== null ? " • " + s.dist.toFixed(1) + " km" : "");
+        meta.className = "text-xs text-stone-500 font-semibold";
+        meta.textContent = "📍 " + s.area + " • " + s.category;
 
         const foot = document.createElement('div');
-        foot.className = "flex justify-between items-center pt-2 border-t text-xs font-bold";
+        foot.className = "flex justify-between items-center pt-2.5 border-t text-xs font-bold gap-2";
+
+        const leftBtns = document.createElement('div');
+        leftBtns.className = "flex items-center gap-1.5";
+
         const lbtn = document.createElement('button');
-        lbtn.className = "bg-orange-50 text-orange-700 px-3 py-1.5 rounded-xl";
-        lbtn.textContent = "🔥 " + (s.likes || 0) + " Likes";
+        lbtn.className = "bg-orange-50 hover:bg-orange-100 text-orange-700 px-3 py-1.5 rounded-xl transition";
+        lbtn.textContent = "🔥 " + (s.likes || 0);
         lbtn.onclick = (e) => likeSpot(e, s.id, s.likes);
+
+        const waBtn = document.createElement('button');
+        waBtn.className = "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-xl transition";
+        waBtn.textContent = "📲 Share";
+        waBtn.onclick = (e) => shareWhatsApp(e, s);
+
+        leftBtns.append(lbtn, waBtn);
 
         const linkTxt = document.createElement('span');
         linkTxt.className = "text-orange-600";
-        linkTxt.textContent = "Menu & Reviews →";
-        foot.append(lbtn, linkTxt);
+        linkTxt.textContent = "Vibe & Menu →";
+        foot.append(leftBtns, linkTxt);
 
         body.append(top, meta);
         if (s.review) {
           const rev = document.createElement('p');
-          rev.className = "text-xs text-stone-600 bg-stone-50 p-2.5 rounded-xl border";
+          rev.className = "text-xs text-stone-600 bg-stone-50 p-2.5 rounded-xl border italic";
           rev.textContent = '"' + s.review + '"';
           body.appendChild(rev);
         }
