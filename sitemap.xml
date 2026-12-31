@@ -3,4 +3,9 @@
   <url>
  <loc>https://gomazee.vercel.app/</loc>
    </url>
+     <url>
+    <loc>https://gomazee.vercel.app</loc>
+    <priority>0.8</priority>
+  </url>
+
  </urlset>

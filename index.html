@@ -33,10 +33,12 @@
         <h1 class="text-2xl font-black tracking-tight">GoMazee 🍽️</h1>
         <p class="text-xs text-orange-100" id="locText">Har Bite Mein Asli Mazee ✨</p>
       </div>
-      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5">
+        <a href="about.html" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-2 rounded-full text-xs font-bold">ℹ️ About</a>
         <a href="login.html" id="authBtn" class="bg-white/20 text-white px-3 py-2 rounded-full text-xs font-bold">👤 Sign Up</a>
         <a href="add.html" class="bg-white text-orange-600 font-bold px-3.5 py-2 rounded-full text-xs shadow">+ Add Spot</a>
       </div>
+
     </div>
   </header>
 
@@ -166,30 +168,37 @@
         }
       });
     }
+    
+        function extractCity(areaStr) {
+      if (!areaStr) return '';
+      const parts = areaStr.split(',');
+      return parts[parts.length - 1].trim();
+    }
 
     function buildAreaChips() {
       const areaBox = document.getElementById('areaChips');
-      const areas = [...new Set(allSpots.map(s => s.area && s.area.trim()).filter(Boolean))];
-      if (areas.length <= 1) {
+      const cities = [...new Set(allSpots.map(s => extractCity(s.area)).filter(Boolean))];
+      if (cities.length <= 1) {
         areaBox.classList.add('hidden');
         return;
       }
       areaBox.classList.remove('hidden');
       areaBox.innerHTML = '';
 
-      ['All', ...areas].forEach(area => {
+      ['All', ...cities].forEach(city => {
         const btn = document.createElement('button');
         btn.className = "px-3 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap transition " +
-          (activeArea === area ? "bg-stone-900 text-white border-stone-900" : "bg-stone-100 text-stone-600 border-stone-200");
-        btn.textContent = area === 'All' ? "🌍 All Locations" : "📍 " + area;
+          (activeArea === city ? "bg-stone-900 text-white border-stone-900" : "bg-stone-100 text-stone-600 border-stone-200");
+        btn.textContent = city === 'All' ? "🇮🇳 All Cities" : "📍 " + city;
         btn.onclick = () => {
-          activeArea = area;
+          activeArea = city;
           buildAreaChips();
           applyFilters();
         };
         areaBox.appendChild(btn);
       });
     }
+
 
     function selectCategory(id, label) {
       activeCat = id;
@@ -295,13 +304,13 @@
       applyFilters();
     }
 
-    function shareWhatsApp(e, spot) {
+        function shareWhatsApp(e, spot) {
       e.stopPropagation();
       const url = window.location.origin + "/spot.html?id=" + spot.id;
       const text = `Yo! GoMazee par yeh crazy food spot check kar 🤤🔥\n*${spot.spot_name}* (${spot.area})\nVibe: ${RATING_BADGES[spot.rating] || spot.rating + '/5'}\nDekh yahan: ${url}`;
-      const waBase = 'https://api.' + 'https://whatsapp.com';
-      window.open(waBase + encodeURIComponent(text), "_blank");
+      window.open("https://whatsapp.com" + encodeURIComponent(text), "_blank");
     }
+
 
     function applyFilters() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -310,7 +319,8 @@
 
       let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
         const catOk = activeCat === 'All' || s.category === activeCat;
-        const areaOk = activeArea === 'All' || (s.area && s.area.trim() === activeArea);
+        const areaOk = activeArea === 'All' || extractCity(s.area).toLowerCase() === activeArea.toLowerCase();
+
         const savedOk = sort !== 'saved' || savedIds.includes(s.id);
         const qOk = s.spot_name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.menu_items && s.menu_items.toLowerCase().includes(q));
         return catOk && areaOk && savedOk && qOk;
