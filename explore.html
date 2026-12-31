@@ -192,15 +192,16 @@
       return '';
     }
 
-    // Curated public landmarks/localities. Counts are recalculated from approved
-    // listings every time Explore loads, so popular pins grow automatically.
-    const LANDMARKS = {
+    // Legacy aliases keep existing listings working. New submissions use the
+    // dedicated landmark field, so newly popular landmarks appear automatically.
+    const LEGACY_LANDMARKS = {
       Bhilai: [
         { name: 'Nehru Nagar', aliases: ['nehru nagar'] },
         { name: 'Smriti Nagar', aliases: ['smriti nagar'] },
         { name: 'Junwani – Kohka', aliases: ['junwani', 'kohka'] },
         { name: 'Civic Centre', aliases: ['civic centre', 'civic center'] },
-        { name: 'Akash Ganga – Supela', aliases: ['akash ganga', 'supela'] },
+        { name: 'Akash Ganga', aliases: ['akash ganga'] },
+        { name: 'Supela', aliases: ['supela'] },
         { name: 'Indira Market – Durg', aliases: ['indira market'] }
       ],
       Varanasi: [
@@ -216,26 +217,35 @@
       ]
     };
 
+    function normalizeLandmark(value) {
+      return String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+    }
+
     function getLandmarkForSpot(spot, city) {
+      const submittedLandmark = String(spot.landmark || '').trim();
+      if (submittedLandmark) return submittedLandmark;
       const area = String(spot.area || '').toLowerCase();
-      const options = LANDMARKS[city] || [];
-      return options.find(place => place.aliases.some(alias => area.includes(alias)))?.name || '';
+      const legacy = LEGACY_LANDMARKS[city] || [];
+      return legacy.find(place => place.aliases.some(alias => area.includes(alias)))?.name || '';
     }
 
     function buildAreaChips() {
       const areaBox = document.getElementById('areaChips');
       const city = activeArea;
       const citySpots = allSpots.filter(spot => extractCity(spot.area).toLowerCase() === String(city).toLowerCase());
-      const counts = new Map();
+      const grouped = new Map();
 
       citySpots.forEach(spot => {
         const landmark = getLandmarkForSpot(spot, city);
-        if (landmark) counts.set(landmark, (counts.get(landmark) || 0) + 1);
+        const key = normalizeLandmark(landmark);
+        if (!key) return;
+        if (!grouped.has(key)) grouped.set(key, { name: landmark.trim(), count: 0 });
+        grouped.get(key).count++;
       });
 
-      const popular = (LANDMARKS[city] || [])
-        .map(place => ({ name: place.name, count: counts.get(place.name) || 0 }))
-        .filter(place => place.count >= 2);
+      const popular = [...grouped.values()]
+        .filter(place => place.count >= 2)
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
       if (city === 'All' || popular.length === 0) {
         activeLandmark = 'All';
@@ -244,21 +254,22 @@
         return;
       }
 
-      if (!popular.some(place => place.name === activeLandmark)) activeLandmark = 'All';
+      if (!popular.some(place => normalizeLandmark(place.name) === activeLandmark)) activeLandmark = 'All';
       areaBox.classList.remove('hidden');
       areaBox.innerHTML = '';
 
       [{ name: 'All', count: citySpots.length }, ...popular].forEach(place => {
+        const key = place.name === 'All' ? 'All' : normalizeLandmark(place.name);
         const btn = document.createElement('button');
         btn.className = "px-3 py-1.5 rounded-full text-[11px] font-bold border whitespace-nowrap transition " +
-          (activeLandmark === place.name
+          (activeLandmark === key
             ? "bg-stone-900 text-white border-stone-900"
             : "bg-white text-stone-600 border-stone-200 hover:border-orange-300");
         btn.textContent = place.name === 'All'
-          ? '📍 All popular areas'
+          ? '📍 All in ' + city
           : `📍 ${place.name} · ${place.count}`;
         btn.onclick = () => {
-          activeLandmark = place.name;
+          activeLandmark = key;
           buildAreaChips();
           applyFilters();
         };
@@ -387,7 +398,7 @@
       let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
         const catOk = activeCat === 'All' || s.category === activeCat;
         const areaOk = activeArea === 'All' || extractCity(s.area).toLowerCase() === activeArea.toLowerCase();
-        const landmarkOk = activeLandmark === 'All' || getLandmarkForSpot(s, activeArea) === activeLandmark;
+        const landmarkOk = activeLandmark === 'All' || normalizeLandmark(getLandmarkForSpot(s, activeArea)) === activeLandmark;
 
         const savedOk = sort !== 'saved' || savedIds.includes(s.id);
         const qOk = s.spot_name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.menu_items && s.menu_items.toLowerCase().includes(q));
