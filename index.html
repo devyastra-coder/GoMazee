@@ -3,456 +3,372 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoMazee — Discover Street Food & Pop-ups Across India</title>
-  <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
-  <meta name="google-site-verification" content="EivqP58In8Ea6G8VClBm15ESNtylzAkaVGq3VDSqwFg" />
-  <script>
-    const tw = document.createElement('script');
-    tw.src = 'https://cdn.' + 'tailwindcss.com';
-    document.head.appendChild(tw);
-
-    const s2 = document.createElement('script');
-    s2.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
-    s2.onload = () => {
-      const s3 = document.createElement('script');
-      s3.src = 'config.js';
-      s3.onload = () => initApp();
-      document.body.appendChild(s3);
+  <title>GoMazee — Discover Street Food & Pop-Ups Across India</title>
+  <meta name="description" content="Discover authentic street food and pop-ups across India. Founded by Bhavya Dewangan & Devdyumna Upadhyay." />
+    <script>
+    const sb = document.createElement('script');
+    sb.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+    sb.onload = () => {
+      const cfg = document.createElement('script');
+      cfg.src = 'config.js';
+      document.body.appendChild(cfg);
     };
-    document.head.appendChild(s2);
+    document.head.appendChild(sb);
   </script>
+
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --brand: #ea580c;
+      --brand-dark: #c2410c;
+      --brand-soft: #fff7ed;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 18px; }
+
+    /* Navbar */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; }
+    .nav-btn {
+      font-size: 0.85rem; font-weight: 700; color: var(--brand-dark);
+      background: var(--brand-soft); border: 1px solid #fed7aa;
+      padding: 7px 14px; border-radius: 10px; transition: 0.2s;
+    }
+    .nav-btn:hover { background: var(--brand); color: #fff; }
+
+    /* Compact Split Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+      padding: 28px 0 22px;
+    }
+    @media (max-width: 820px) {
+      .hero-grid { grid-template-columns: 1fr; padding: 20px 0; }
+    }
+
+    .hero-left {
+      background: linear-gradient(135deg, #1c1917 0%, #292524 60%, #7c2d12 100%);
+      color: #fff;
+      padding: 32px 28px;
+      border-radius: 22px;
+      box-shadow: 0 14px 28px -10px rgba(28, 25, 23, 0.3);
+    }
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: #fdba74; background: rgba(234, 88, 12, 0.22);
+      border: 1px solid rgba(251, 146, 60, 0.35); padding: 4px 10px; border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-left h1 {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 800; line-height: 1.2; letter-spacing: -0.02em;
+    }
+    .hero-left p { color: #d6d3d1; font-size: 0.92rem; margin-top: 12px; }
+    .hero-perks {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px;
+      font-size: 0.78rem; font-weight: 600; color: #fed7aa;
+    }
+    .hero-perks span { background: rgba(255,255,255,0.08); padding: 5px 10px; border-radius: 8px; }
+    .explore-cta {
+      display: inline-block; background: #fff; color: #1c1917;
+      font-weight: 800; font-size: 0.88rem; padding: 11px 18px;
+      border-radius: 12px; transition: 0.2s;
+    }
+    .explore-cta:hover { background: #fed7aa; transform: translateY(-1px); }
+
+    /* Auth Card */
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.06);
+    }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #f5f5f4; padding: 4px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 8px; border-radius: 9px;
+      font-size: 0.85rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .field { margin-bottom: 11px; }
+    .field input {
+      width: 100%; padding: 10px 13px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.88rem; outline: none; background: var(--bg);
+    }
+    .field input:focus { border-color: var(--brand); background: #fff; }
+    .submit-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 11px;
+      background: var(--brand); color: #fff; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; transition: 0.2s; margin-top: 4px;
+    }
+    .submit-btn:hover { background: var(--brand-dark); }
+    .auth-msg { font-size: 0.8rem; margin-top: 10px; text-align: center; font-weight: 600; }
+
+    /* Compact Info Bento */
+    .info-grid {
+      display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 820px) { .info-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .card h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+    .founder-row { display: flex; flex-direction: column; gap: 10px; }
+    .founder-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .badge-init {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--brand);
+      color: #fff; font-weight: 800; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .founder-item strong { font-size: 0.88rem; display: block; }
+    .founder-item span { font-size: 0.76rem; color: var(--muted); }
+
+    .city-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pill {
+      font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--brand-soft); color: var(--brand-dark); border: 1px solid #fed7aa;
+    }
+    .pill.hq { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .hubs-text { font-size: 0.78rem; color: var(--muted); line-height: 1.55; background: var(--bg); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
+
+    footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 16px 18px; font-size: 0.78rem; color: var(--muted);
+    }
+    .foot-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  </style>
 </head>
-<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-14">
+<body>
 
-  <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-4 shadow-md sticky top-0 z-20">
-    <div class="max-w-md mx-auto flex justify-between items-center">
-      <div>
-        <h1 class="text-2xl font-black tracking-tight">GoMazee 🍽️</h1>
-        <p class="text-xs text-orange-100" id="locText">Har Bite Mein Asli Mazee ✨</p>
-      </div>
-        <div class="flex items-center gap-1.5">
-        <a href="about.html" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-2 rounded-full text-xs font-bold">ℹ️ About</a>
-        <a href="login.html" id="authBtn" class="bg-white/20 text-white px-3 py-2 rounded-full text-xs font-bold">👤 Sign Up</a>
-        <a href="add.html" class="bg-white text-orange-600 font-bold px-3.5 py-2 rounded-full text-xs shadow">+ Add Spot</a>
-      </div>
-
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">GoMazee 🍽️</a>
+      <a href="explore.html" class="nav-btn">Explore Feed →</a>
     </div>
   </header>
 
-  <main class="max-w-md mx-auto p-4">
-    <!-- Owner Only: Pending Approvals Box -->
-    <div id="pendingSection" class="hidden mb-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-      <div class="flex justify-between items-center">
-        <span class="text-xs font-black text-amber-900">🛡️ Pending Approvals (<span id="pendingCount">0</span>)</span>
-        <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">Owner Only</span>
+  <main class="container">
+    <!-- Split Hero + Auth -->
+    <section class="hero-grid">
+      <div class="hero-left">
+        <span class="tag">Pan-India Food Discovery</span>
+        <h1>Discover Authentic Street Food & Pop-Ups Near You.</h1>
+        <p>
+          GoMazee is a community-led platform mapping India’s best hidden street stalls, late-night eats, and weekend culinary pop-ups—with zero paid rankings.
+        </p>
+        <div class="hero-perks">
+          <span>🚫 Zero Paid Ads</span>
+          <span>📸 Real Food Photos</span>
+          <span>📍 Community Verified</span>
+        </div>
+        <a href="explore.html" class="explore-cta">Browse Food Spots Without Account →</a>
       </div>
-      <div id="pendingList" class="space-y-2.5"></div>
-    </div>
 
-    <!-- Search + Menu Button -->
-    <div class="flex gap-2 mb-3">
-      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search momos, chaat, city, ya vibe..." class="w-full p-3 rounded-2xl bg-white border text-sm outline-none focus:ring-2 focus:ring-orange-500 shadow-sm" />
-      <button onclick="toggleMenuBox()" id="menuToggleBtn" class="bg-stone-900 text-white px-4 py-3 rounded-2xl text-xs font-bold whitespace-nowrap shadow">
-        🍔 Menu
-      </button>
-    </div>
+      <!-- Integrated Sign Up / Log In Card -->
+      <div class="auth-card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabSignup" onclick="switchMode('signup')">Sign Up</button>
+          <button type="button" class="tab-btn" id="tabLogin" onclick="switchMode('login')">Log In</button>
+        </div>
 
-    <!-- Quick Pan-India Food Chips -->
-    <div id="quickChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+        <form id="authForm" onsubmit="handleAuth(event)">
+          <div class="field" id="nameField">
+            <input type="text" id="fullName" placeholder="Your Full Name" required />
+          </div>
+          <div class="field">
+            <input type="email" id="email" placeholder="Email Address" required />
+          </div>
+          <div class="field">
+            <input type="password" id="password" placeholder="Password (min 6 characters)" minlength="6" required />
+          </div>
+          <button type="submit" class="submit-btn" id="submitBtn">Create Free Account →</button>
+        </form>
+        <p class="auth-msg" id="authMsg"></p>
+                <!-- Email Verification Notice Box -->
+                <div id="verifyBox" style="display:none; background:#f0fdf4; border:1.5px solid #86efac; border-radius:14px; padding:18px; text-align:center; margin-top:8px;">
+          <div style="font-size:2rem; margin-bottom:6px;">📧</div>
+          <h3 style="font-size:1.05rem; font-weight:800; color:#14532d; margin-bottom:6px;">Verify Your Email Address</h3>
+          <p style="font-size:0.84rem; color:#166534; line-height:1.5; margin-bottom:14px;">
+            We’ve sent a confirmation link to <strong id="sentEmailText"></strong>. Please open your email app (check <strong>Spam / Promotions</strong> too) and click the link to activate your account.
+          </p>
+          <button type="button" onclick="resetVerifyBox()" style="width:100%; background:#16a34a; color:#ffffff; border:none; font-weight:700; font-size:0.85rem; padding:11px; border-radius:10px; cursor:pointer;">
+            Already Verified? Log In Now →
+          </button>
+        </div>
+       </div>
 
-    <!-- Dynamic City / Area Pills -->
-    <div id="areaChips" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
-
-    <!-- Full Food Categories Box -->
-    <div id="foodMenuBox" class="hidden bg-white p-4 rounded-2xl border border-orange-200 shadow-md mb-4">
-      <div class="flex justify-between items-center mb-2.5">
-        <span class="text-xs font-extrabold text-stone-800">🍽️ Craving kya hai? Pick one</span>
-        <button onclick="toggleMenuBox()" class="text-xs text-stone-400 font-bold">✕ Close</button>
       </div>
-      <div id="catGrid" class="grid grid-cols-2 gap-2 text-xs font-semibold"></div>
-    </div>
+    </section>
 
-    <!-- Top Quick Bar: Active Filter + Sort -->
-    <div class="flex justify-between items-center mb-3 gap-2">
-      <span id="activeFilterLabel" class="text-xs font-extrabold text-orange-700 bg-orange-100 px-3 py-1.5 rounded-full truncate">
-        🔥 Trending & Nearby Picks
-      </span>
-      <select id="sortSelect" onchange="applyFilters()" class="p-2 rounded-xl bg-white border text-xs font-bold text-stone-700 outline-none shrink-0">
-        <option value="recommended">✨ Top & Near</option>
-        <option value="popular">🔥 Most Hyped</option>
-        <option value="nearest">📍 Nearest First</option>
-        <option value="saved">🔖 Saved Gems</option>
-        <option value="newest">🆕 Fresh Drops</option>
-      </select>
-    </div>
-
-    <!-- Loading Skeletons -->
-    <div id="skeletonLoader" class="space-y-4">
-      <div class="bg-white rounded-2xl border p-4 space-y-3 animate-pulse">
-        <div class="h-44 bg-stone-200 rounded-xl"></div>
-        <div class="h-4 bg-stone-200 rounded w-2/3"></div>
-        <div class="h-3 bg-stone-200 rounded w-1/2"></div>
+    <!-- Compact About, Founders & Locations -->
+    <section class="info-grid">
+      <div class="card">
+        <h2>Leadership & Contact</h2>
+        <p class="card-sub">Built to give local food vendors nationwide visibility.</p>
+        <div class="founder-row">
+          <div class="founder-item">
+            <div class="badge-init">BD</div>
+            <div>
+              <strong>Bhavya Dewangan</strong>
+              <span>Co-Founder • Product & Engineering</span>
+            </div>
+          </div>
+          <div class="founder-item">
+            <div class="badge-init">DU</div>
+            <div>
+              <strong>Devdyumna Upadhyay</strong>
+              <span>Co-Founder • Strategy & Curation</span>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:12px;">
+          Partnerships & Inquiries: <a href="mailto:bdduworkshop1229@gmail.com" style="color:var(--brand-dark); font-weight:700;">bdduworkshop1229@gmail.com</a>
+        </p>
       </div>
-      <div class="bg-white rounded-2xl border p-4 space-y-3 animate-pulse">
-        <div class="h-44 bg-stone-200 rounded-xl"></div>
-        <div class="h-4 bg-stone-200 rounded w-3/4"></div>
-        <div class="h-3 bg-stone-200 rounded w-1/3"></div>
+
+      <div class="card">
+        <h2>Where GoMazee Is Live</h2>
+        <p class="card-sub">Starting from Bhilai and expanding across major Indian hubs.</p>
+        <div class="city-pills">
+          <span class="pill hq">🏠 Bhilai (HQ)</span>
+          <span class="pill">Raipur</span>
+          <span class="pill">Kondagaon</span>
+          <span class="pill">Varanasi</span>
+          <span class="pill">Prayagraj</span>
+          <span class="pill">Jaunpur</span>
+          <span class="pill">Gopalganj</span>
+          <span class="pill">Pune</span>
+          <span class="pill">Bengaluru</span>
+        </div>
+        <div class="hubs-text">
+          <strong>Expanding Hubs:</strong> Indore, Bhopal, Gwalior, Jabalpur, Lucknow, Kanpur, Agra, Noida, Patna, Ranchi, Mumbai, Nagpur, New Delhi, Jaipur, Chandigarh, Hyderabad, Chennai, Kochi, Kolkata, Guwahati, Ahmedabad & Surat.
+        </div>
       </div>
-    </div>
-
-    <!-- Empty State -->
-    <div id="statusMsg" class="hidden text-center bg-white border border-dashed border-orange-300 rounded-2xl p-8 my-4 space-y-3"></div>
-
-    <!-- Spots Feed -->
-    <div id="spotsFeed" class="space-y-4"></div>
+    </section>
   </main>
+
+  <footer>
+    <div class="container foot-flex">
+      <div>© 2026 GoMazee • Co-Founders: Bhavya Dewangan & Devdyumna Upadhyay</div>
+      <div style="display:flex; gap:14px; font-weight:600;">
+        <a href="explore.html">Explore Feed</a>
+        <a href="add.html">Add Spot</a>
+        <a href="mailto:bdduworkshop1229@gmail.com">Contact</a>
+      </div>
+    </div>
+  </footer>
+
   <script>
-    // YAHAN APNA ADMIN LOGIN EMAIL LIKHEIN:
-    const OWNER_EMAIL = "aapka-email@gmail.com";
+    let mode = 'signup';
 
-    const CATEGORIES = [
-      { id: 'All', label: '🍽️ All Spots', quick: true },
-      { id: 'Momos', label: '🥡 Momos', quick: true },
-      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Chaat & Golgappe', quick: true },
-      { id: 'South Indian', label: '🥞 South Indian', quick: true },
-      { id: 'Chai & Bun Maska', label: '☕ Chai & Snacks', quick: true },
-      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls & Biryani', quick: true },
-      { id: 'Desserts & Bakery', label: '🍰 Desserts', quick: true },
-      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi', quick: false },
-      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa & Kachori', quick: false },
-      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature', quick: false },
-      { id: 'Litti & Baati Chokha', label: '🔥 Litti Chokha', quick: false },
-      { id: 'Noodles & Chinese', label: '🍜 Chinese & Noodles', quick: false },
-      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Vada Pav & Chaat', quick: false },
-      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori & Chaap', quick: false },
-      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream & Kulfi', quick: false },
-      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee & Shakes', quick: false },
-      { id: 'Pizza, Burgers & Fries', label: '🍕 Burgers & Fries', quick: false },
-      { id: 'Egg & Omelette Stalls', label: '🍳 Egg & Omelette', quick: false },
-      { id: 'Other', label: '✨ Other Gems', quick: false }
-    ];
-
-    const RATING_BADGES = {
-      5: "⭐ 5 • Absolute Must-Try 🔥",
-      4: "⭐ 4 • Solid Vibe 😋",
-      3: "⭐ 3 • Mid / Kaam Chalau 😐",
-      2: "⭐ 2 • Skip Karo 👎",
-      1: "⭐ 1 • Total Regret 💀"
-    };
-
-    let allSpots = [], activeCat = 'All', activeArea = 'All', uLat = null, uLng = null, isOwner = false;
-
-    function buildMenus() {
-      const grid = document.getElementById('catGrid');
-      const quick = document.getElementById('quickChips');
-      grid.innerHTML = '';
-      quick.innerHTML = '';
-
-      CATEGORIES.forEach(c => {
-        const btn = document.createElement('button');
-        btn.className = "text-left p-2.5 rounded-xl border bg-stone-50 hover:bg-orange-50 hover:border-orange-300 transition";
-        btn.textContent = c.label;
-        btn.onclick = () => selectCategory(c.id, c.label);
-        grid.appendChild(btn);
-
-        if (c.quick) {
-          const chip = document.createElement('button');
-          chip.className = "px-3.5 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition " +
-            (activeCat === c.id ? "bg-orange-600 text-white border-orange-600 shadow-sm" : "bg-white text-stone-700 border-stone-200 hover:border-orange-300");
-          chip.textContent = c.label;
-          chip.onclick = () => selectCategory(c.id, c.label);
-          quick.appendChild(chip);
+    // Redirect already logged-in users directly to feed
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (typeof supabaseClient !== 'undefined') {
+        const { data } = await supabaseClient.auth.getUser();
+        if (data && data.user) {
+          window.location.replace('explore.html');
         }
-      });
-    }
-    
-        function extractCity(areaStr) {
-      if (!areaStr) return '';
-      const parts = areaStr.split(',');
-      return parts[parts.length - 1].trim();
-    }
-
-    function buildAreaChips() {
-      const areaBox = document.getElementById('areaChips');
-      const cities = [...new Set(allSpots.map(s => extractCity(s.area)).filter(Boolean))];
-      if (cities.length <= 1) {
-        areaBox.classList.add('hidden');
-        return;
       }
-      areaBox.classList.remove('hidden');
-      areaBox.innerHTML = '';
+    });
 
-      ['All', ...cities].forEach(city => {
-        const btn = document.createElement('button');
-        btn.className = "px-3 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap transition " +
-          (activeArea === city ? "bg-stone-900 text-white border-stone-900" : "bg-stone-100 text-stone-600 border-stone-200");
-        btn.textContent = city === 'All' ? "🇮🇳 All Cities" : "📍 " + city;
-        btn.onclick = () => {
-          activeArea = city;
-          buildAreaChips();
-          applyFilters();
-        };
-        areaBox.appendChild(btn);
-      });
+    function switchMode(newMode) {
+      mode = newMode;
+     document.getElementById('authForm').style.display = 'block';
+     document.getElementById('verifyBox').style.display = 'none';
+
+      const isSignup = mode === 'signup';
+      document.getElementById('tabSignup').classList.toggle('active', isSignup);
+      document.getElementById('tabLogin').classList.toggle('active', !isSignup);
+      document.getElementById('nameField').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('fullName').required = isSignup;
+      document.getElementById('submitBtn').textContent = isSignup ? 'Create Free Account →' : 'Log In to GoMazee →';
+      document.getElementById('authMsg').textContent = '';
     }
 
+    async function handleAuth(e) {
+      e.preventDefault();
+      const msg = document.getElementById('authMsg');
+      const btn = document.getElementById('submitBtn');
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const fullName = document.getElementById('fullName').value.trim();
 
-    function selectCategory(id, label) {
-      activeCat = id;
-      document.getElementById('activeFilterLabel').textContent = id === 'All' ? '🔥 Trending & Nearby Picks' : label;
-      document.getElementById('foodMenuBox').classList.add('hidden');
-      buildMenus();
-      applyFilters();
-    }
+      btn.disabled = true;
+      msg.style.color = '#57534e';
+      msg.textContent = mode === 'signup' ? 'Creating account...' : 'Logging in...';
 
-    function toggleMenuBox() {
-      document.getElementById('foodMenuBox').classList.toggle('hidden');
-    }
-
-    async function initApp() {
-      buildMenus();
-      const { data } = await supabaseClient.auth.getUser();
-      if (data && data.user) {
-        const meta = data.user.user_metadata && data.user.user_metadata.full_name;
-        document.getElementById('authBtn').textContent = "👋 " + (meta || data.user.email.split('@')[0]);
-        if (data.user.email === OWNER_EMAIL) isOwner = true;
-      }
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(pos => {
-          uLat = pos.coords.latitude;
-          uLng = pos.coords.longitude;
-          document.getElementById('locText').textContent = "📍 GPS Live • Showing nearby gems";
-          applyFilters();
+      if (mode === 'signup') {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: 'https://vercel.app',
+            data: { full_name: fullName }
+          }
         });
-      }
-      const res = await supabaseClient.from('spots').select('*').order('created_at', { ascending: false });
-      document.getElementById('skeletonLoader').classList.add('hidden');
+        btn.disabled = false;
+        if (error) {
+          msg.style.color = '#dc2626';
+          msg.textContent = error.message;
+        } else if (data.session) {
+          window.location.assign('explore.html');
+        } else {
+       document.getElementById('authForm').style.display = 'none';
+       document.getElementById('sentEmailText').textContent = email;
+       document.getElementById('verifyBox').style.display = 'block';
+       msg.textContent = '';
+     }
 
-      const rawSpots = res.data || [];
-      const pendingSpots = rawSpots.filter(s => s.is_approved === false);
-      allSpots = rawSpots.filter(s => s.is_approved !== false);
-
-      if (isOwner && pendingSpots.length > 0) {
-        renderPending(pendingSpots);
-      }
-
-      buildAreaChips();
-      applyFilters();
-    }
-
-    function renderPending(list) {
-      const box = document.getElementById('pendingSection');
-      const container = document.getElementById('pendingList');
-      document.getElementById('pendingCount').textContent = list.length;
-      box.classList.remove('hidden');
-      container.innerHTML = '';
-
-      list.forEach(s => {
-        const firstImg = (s.image_url || '').split(',')[0];
-        const row = document.createElement('div');
-        row.className = "bg-white p-3 rounded-xl border border-amber-200 flex items-center justify-between gap-2.5";
-        row.innerHTML = `
-          <img src="${firstImg}" class="w-12 h-12 rounded-lg object-cover bg-stone-900 shrink-0" />
-          <div class="min-w-0 flex-1 cursor-pointer" onclick="window.location.assign('spot.html?id=${s.id}')">
-            <p class="text-xs font-extrabold text-stone-900 truncate">${s.spot_name}</p>
-            <p class="text-[11px] text-stone-500 truncate">📍 ${s.area} • by ${s.owner_email ? s.owner_email.split('@')[0] : 'user'}</p>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="approveSpot('${s.id}')" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">✅</button>
-            <button onclick="rejectSpot('${s.id}', '${s.image_url || ''}')" class="bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">🗑️</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    async function approveSpot(id) {
-      const { error } = await supabaseClient.from('spots').update({ is_approved: true }).eq('id', id);
-      if (error) return alert("Error: " + error.message);
-      alert("Spot Approved & Live! ✅");
-      location.reload();
-    }
-
-    async function rejectSpot(id, imgUrls) {
-      if (!confirm("Is pending spot ko reject karke delete karein?")) return;
-      const files = imgUrls.split(',').map(u => u.split('/').pop()).filter(Boolean);
-      if (files.length) await supabaseClient.storage.from('GoMazee photos').remove(files);
-      await supabaseClient.from('spots').delete().eq('id', id);
-      location.reload();
-    }
-    function calcKm(lat1, lon1, lat2, lon2) {
-      if (!lat1 || !lon1 || !lat2 || !lon2) return null;
-      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2)**2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function getSavedIds() {
-      try { return JSON.parse(localStorage.getItem('gomazee_saved') || '[]'); }
-      catch { return []; }
-    }
-
-    function toggleSave(e, id) {
-      e.stopPropagation();
-      let saved = getSavedIds();
-      if (saved.includes(id)) saved = saved.filter(x => x !== id);
-      else saved.push(id);
-      localStorage.setItem('gomazee_saved', JSON.stringify(saved));
-      applyFilters();
-    }
-
-        function shareWhatsApp(e, spot) {
-      e.stopPropagation();
-      const url = window.location.origin + "/spot.html?id=" + spot.id;
-      const text = `Yo! GoMazee par yeh crazy food spot check kar 🤤🔥\n*${spot.spot_name}* (${spot.area})\nVibe: ${RATING_BADGES[spot.rating] || spot.rating + '/5'}\nDekh yahan: ${url}`;
-      window.open("https://whatsapp.com" + encodeURIComponent(text), "_blank");
-    }
-
-
-    function applyFilters() {
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const sort = document.getElementById('sortSelect').value;
-      const savedIds = getSavedIds();
-
-      let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
-        const catOk = activeCat === 'All' || s.category === activeCat;
-        const areaOk = activeArea === 'All' || extractCity(s.area).toLowerCase() === activeArea.toLowerCase();
-
-        const savedOk = sort !== 'saved' || savedIds.includes(s.id);
-        const qOk = s.spot_name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.menu_items && s.menu_items.toLowerCase().includes(q));
-        return catOk && areaOk && savedOk && qOk;
-      });
-
-      if (sort === 'recommended') list.sort((a, b) => ((b.rating * 2) + (b.likes || 0) - (b.dist ? b.dist * 0.5 : 0)) - ((a.rating * 2) + (a.likes || 0) - (a.dist ? a.dist * 0.5 : 0)));
-      else if (sort === 'popular') list.sort((a, b) => ((b.likes || 0) + b.rating) - ((a.likes || 0) + a.rating));
-      else if (sort === 'nearest') list.sort((a, b) => (a.dist ?? 9999) - (b.dist ?? 9999));
-
-      render(list);
-    }
-
-    async function likeSpot(e, id, likes) {
-      e.stopPropagation();
-      if (localStorage.getItem('like_' + id)) return alert("Aap pehle hi hype de chuke hain! 🔥");
-      localStorage.setItem('like_' + id, '1');
-      const s = allSpots.find(x => x.id === id);
-      if (s) s.likes = (likes || 0) + 1;
-      applyFilters();
-      await supabaseClient.from('spots').update({ likes: (likes || 0) + 1 }).eq('id', id);
-    }
-
-    function render(list) {
-      const feed = document.getElementById('spotsFeed');
-      const msg = document.getElementById('statusMsg');
-      const savedIds = getSavedIds();
-      feed.innerHTML = '';
-
-      if (list.length === 0) {
-        msg.classList.remove('hidden');
-        msg.innerHTML = allSpots.length === 0
-          ? `<div class="text-3xl">🍜👀</div>
-             <p class="text-sm font-bold text-stone-800">Yahan abhi सन्नाटा hai!</p>
-             <p class="text-xs text-stone-500">Apne sheher ka pehla hidden street food gem drop karo.</p>
-             <a href="add.html" class="inline-block bg-orange-600 text-white font-bold px-4 py-2 rounded-full text-xs shadow">+ Drop First Spot 🚀</a>`
-          : `<div class="text-3xl">🔍🍽️</div>
-             <p class="text-sm font-bold text-stone-800">Is filter mein koi spot nahi mila!</p>
-             <p class="text-xs text-stone-500">Koi aur category try karo ya khud naya spot add karo.</p>`;
-        return;
-      }
-      msg.classList.add('hidden');
-
-      list.forEach(s => {
-        const isSaved = savedIds.includes(s.id);
-        const photos = (s.image_url || '').split(',').filter(Boolean);
-
-        const card = document.createElement('div');
-        card.className = "bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden cursor-pointer hover:shadow-md transition";
-        card.onclick = () => window.location.assign("spot.html?id=" + s.id);
-
-        const imgWrap = document.createElement('div');
-        imgWrap.className = "bg-stone-900 flex justify-center relative";
-        const img = document.createElement('img');
-        img.src = photos[0] || '';
-        img.loading = "lazy";
-        img.className = "w-full max-h-72 object-contain";
-        imgWrap.appendChild(img);
-
-        if (s.dist !== null) {
-          const distBadge = document.createElement('span');
-          distBadge.className = "absolute top-3 left-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm";
-          distBadge.textContent = "📍 " + s.dist.toFixed(1) + " km away";
-          imgWrap.appendChild(distBadge);
+      } else {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        if (error) {
+          msg.style.color = '#dc2626';
+          msg.textContent = error.message;
+        } else {
+          window.location.assign('explore.html');
         }
-
-        if (photos.length > 1) {
-          const photoBadge = document.createElement('span');
-          photoBadge.className = "absolute bottom-3 right-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm";
-          photoBadge.textContent = `📸 ${photos.length} Photos`;
-          imgWrap.appendChild(photoBadge);
-        }
-
-        const saveBtn = document.createElement('button');
-        saveBtn.className = "absolute top-3 right-3 bg-white/90 text-stone-900 text-xs font-bold px-2.5 py-1 rounded-full shadow";
-        saveBtn.textContent = isSaved ? "🔖 Saved" : "🤍 Save";
-        saveBtn.onclick = (e) => toggleSave(e, s.id);
-        imgWrap.appendChild(saveBtn);
-
-        const body = document.createElement('div');
-        body.className = "p-4 space-y-2.5";
-
-        const top = document.createElement('div');
-        top.className = "flex justify-between items-start gap-2";
-        const title = document.createElement('h2');
-        title.className = "text-lg font-extrabold text-stone-900 leading-tight";
-        title.textContent = s.spot_name;
-        const rate = document.createElement('span');
-        rate.className = "bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2.5 py-1 rounded-lg shrink-0";
-        rate.textContent = RATING_BADGES[s.rating] || ("⭐ " + s.rating + "/5");
-        top.append(title, rate);
-
-        const meta = document.createElement('p');
-        meta.className = "text-xs text-stone-500 font-semibold";
-        const dropper = s.owner_email ? ` • by @${s.owner_email.split('@')[0]}` : '';
-        meta.textContent = `📍 ${s.area} • ${s.category}${dropper}`;
-
-        const foot = document.createElement('div');
-        foot.className = "flex justify-between items-center pt-2.5 border-t text-xs font-bold gap-2";
-
-        const leftBtns = document.createElement('div');
-        leftBtns.className = "flex items-center gap-1.5";
-
-        const lbtn = document.createElement('button');
-        lbtn.className = "bg-orange-50 hover:bg-orange-100 text-orange-700 px-3 py-1.5 rounded-xl transition";
-        lbtn.textContent = "🔥 " + (s.likes || 0);
-        lbtn.onclick = (e) => likeSpot(e, s.id, s.likes);
-
-        const waBtn = document.createElement('button');
-        waBtn.className = "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-xl transition";
-        waBtn.textContent = "📲 Share";
-        waBtn.onclick = (e) => shareWhatsApp(e, s);
-
-        leftBtns.append(lbtn, waBtn);
-
-        const linkTxt = document.createElement('span');
-        linkTxt.className = "text-orange-600";
-        linkTxt.textContent = "Vibe & Menu →";
-        foot.append(leftBtns, linkTxt);
-
-        body.append(top, meta);
-        if (s.review) {
-          const rev = document.createElement('p');
-          rev.className = "text-xs text-stone-600 bg-stone-50 p-2.5 rounded-xl border italic";
-          rev.textContent = '"' + s.review + '"';
-          body.appendChild(rev);
-        }
-        body.appendChild(foot);
-
-        card.append(imgWrap, body);
-        feed.appendChild(card);
-      });
+      }
     }
+
+     function resetVerifyBox() {
+   switchMode('login');
+ }
+
   </script>
+
 </body>
 </html>

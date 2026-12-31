@@ -27,7 +27,7 @@
 <body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-12">
 
   <header class="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-4 flex justify-between items-center sticky top-0 z-10 shadow-sm">
-    <a href="index.html" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">← Back</a>
+    <a href="explore.html" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">← Back</a>
     <h1 class="font-bold text-sm truncate px-2" id="title">Spot Details</h1>
     
     <!-- Sirf Owner ko dikhne wale buttons -->
@@ -256,7 +256,7 @@
         if (error) throw error;
 
         alert("Spot delete ho gaya! 🗑️");
-        window.location.assign("./index.html");
+        window.location.assign("./explore.html");
       } catch (err) {
         alert("Delete error: " + err.message);
       }
