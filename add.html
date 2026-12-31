@@ -127,12 +127,12 @@
       1: "1/5 — Total Regret 💀"
     };
 
-    const FOOD_CATEGORIES = [{"id":"Momos","emoji":"🥡"},{"id":"Samosa","emoji":"🔺"},{"id":"Rolls","emoji":"🌯"},{"id":"Ice Cream","emoji":"🍨"},{"id":"Waffles","emoji":"🧇"},{"id":"Gupchup","emoji":"🥟"},{"id":"Chaat","emoji":"🥣"},{"id":"Kachori","emoji":"🥯"},{"id":"Burgers","emoji":"🍔"},{"id":"Pizza","emoji":"🍕"},{"id":"Sandwiches","emoji":"🥪"},{"id":"Fries","emoji":"🍟"},{"id":"Fast Food","emoji":"🍟"},{"id":"South Indian","emoji":"🥞"},{"id":"Dosa","emoji":"🥞"},{"id":"Idli","emoji":"🍘"},{"id":"Pav Bhaji","emoji":"🍛"},{"id":"Vada Pav","emoji":"🍔"},{"id":"Chole Kulche","emoji":"🫓"},{"id":"Litti Chokha","emoji":"🍲"},{"id":"Biryani","emoji":"🍚"},{"id":"Chinese","emoji":"🥡"},{"id":"Fried Chicken","emoji":"🍗"},{"id":"Soya Chaap","emoji":"🍢"},{"id":"Meals & Thali","emoji":"🍱"},{"id":"Juice & Shakes","emoji":"🥤"},{"id":"Tea & Chai","emoji":"☕"},{"id":"Coffee","emoji":"☕"},{"id":"Lassi","emoji":"🥛"},{"id":"Thandai","emoji":"🥛"},{"id":"Paan","emoji":"🌿"},{"id":"Sweets","emoji":"🍬"},{"id":"Desserts","emoji":"🍰"},{"id":"Bakery","emoji":"🥐"},{"id":"Street Food","emoji":"🍴"},{"id":"Food Court","emoji":"🍽️"},{"id":"Other","emoji":"✨"}];
+    const FOOD_CATEGORIES = [{"id":"Momos","emoji":"🥡"},{"id":"Samosa","emoji":"🔺"},{"id":"Rolls","emoji":"🌯"},{"id":"Ice Cream","emoji":"🍨"},{"id":"Waffles","emoji":"🧇"},{"id":"Gupchup","emoji":"🥟"},{"id":"Chaat","emoji":"🥣"},{"id":"Kachori","emoji":"🥯"},{"id":"Burgers","emoji":"🍔"},{"id":"Pizza","emoji":"🍕"},{"id":"Sandwiches","emoji":"🥪"},{"id":"Fries","emoji":"🍟"},{"id":"Fast Food","emoji":"🍟"},{"id":"South Indian","emoji":"🥞"},{"id":"Dosa","emoji":"🥞"},{"id":"Idli","emoji":"🍘"},{"id":"Pav Bhaji","emoji":"🍛"},{"id":"Vada Pav","emoji":"🍔"},{"id":"Chole Kulche","emoji":"🫓"},{"id":"Litti Chokha","emoji":"🍲"},{"id":"Biryani","emoji":"🍚"},{"id":"Chinese","emoji":"🥡"},{"id":"Fried Chicken","emoji":"🍗"},{"id":"Soya Chaap","emoji":"🍢"},{"id":"Meals & Thali","emoji":"🍱"},{"id":"Juice & Shakes","emoji":"🥤"},{"id":"Tea & Chai","emoji":"☕"},{"id":"Coffee","emoji":"☕"},{"id":"Lassi","emoji":"🥛"},{"id":"Thandai","emoji":"🥛"},{"id":"Paan","emoji":"🌿"},{"id":"Sweets","emoji":"🍬"},{"id":"Desserts","emoji":"🍰"},{"id":"Bakery","emoji":"🥐"},{"id":"Street Food","emoji":"🍴"},{"id":"Food Court","emoji":"🍽️"},];
     let ADD_CATEGORIES = [];
 
     function normalizeFoodCategory(value) {
       const raw = String(value || '').trim();
-      const v = raw.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      const v = raw.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!v) return '';
       if (v === 'other') return 'Other';
       if (/waffle/.test(v)) return 'Waffles';
