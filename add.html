@@ -78,10 +78,19 @@
         </div>
       </div>
 
-      <!-- 5. Pan-India Area & City + GPS -->
+      <!-- 5. Pan-India Area, Landmark & GPS -->
       <div>
         <label class="block text-xs font-extrabold mb-1 text-stone-700">5. Area & City (Pan-India 🌍)</label>
-        <input type="text" id="areaInput" placeholder="e.g. Civic Center, Bhilai / Koramangala, Bangalore" required class="w-full p-3 border rounded-xl text-sm mb-2 outline-none focus:ring-2 focus:ring-orange-500" />
+        <input type="text" id="areaInput" placeholder="e.g. Street / market / neighbourhood, City" required class="w-full p-3 border rounded-xl text-sm mb-2 outline-none focus:ring-2 focus:ring-orange-500" />
+        <label for="landmarkInput" class="block text-xs font-extrabold mb-1 text-stone-700">Nearby Popular Landmark (Optional)</label>
+        <input type="text" id="landmarkInput" list="landmarkSuggestions" placeholder="e.g. Assi Ghat, BHU Lanka, Civic Centre" class="w-full p-3 border rounded-xl text-sm mb-2 outline-none focus:ring-2 focus:ring-orange-500" />
+        <datalist id="landmarkSuggestions">
+          <option value="Assi Ghat"></option><option value="BHU – Lanka"></option><option value="Godowlia"></option>
+          <option value="Sankat Mochan"></option><option value="Manikarnika Ghat"></option><option value="Ravindrapuri"></option>
+          <option value="Nehru Nagar"></option><option value="Smriti Nagar"></option><option value="Junwani – Kohka"></option>
+          <option value="Civic Centre"></option><option value="Akash Ganga"></option><option value="Supela"></option>
+        </datalist>
+        <p class="text-[10px] text-stone-400 mb-2">Enter a well-known public landmark or locality, not the stall name. A chip appears once at least 2 approved stalls share it.</p>
         <button type="button" id="gpsBtn" onclick="getGPS()" class="w-full py-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition">
           📍 Pin Exact GPS Location (Recommended)
         </button>
@@ -220,6 +229,7 @@
       }
 
       document.getElementById('areaInput').value = data.area || '';
+      document.getElementById('landmarkInput').value = data.landmark || '';
       document.getElementById('menuInput').value = data.menu_items || '';
       setRating(data.rating || 5);
       document.getElementById('reviewInput').value = data.review || '';
@@ -334,6 +344,7 @@
           spot_name: document.getElementById('spotName').value.trim(),
           category: finalCategory,
           area: finalArea,
+          landmark: document.getElementById('landmarkInput').value.trim(),
           menu_items: document.getElementById('menuInput').value.trim(),
           rating: parseInt(document.getElementById('ratingInput').value),
           review: document.getElementById('reviewInput').value.trim(),
