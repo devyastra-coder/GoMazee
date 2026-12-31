@@ -146,7 +146,7 @@
       1: "⭐ 1 • Total Regret 💀"
     };
 
-    let allSpots = [], activeCat = 'All', activeArea = 'All', uLat = null, uLng = null, isOwner = false;
+    let allSpots = [], activeCat = 'All', activeArea = 'All', activeLandmark = 'All', uLat = null, uLng = null, isOwner = false;
 
     function buildMenus() {
       const grid = document.getElementById('catGrid');
@@ -192,23 +192,73 @@
       return '';
     }
 
+    // Curated public landmarks/localities. Counts are recalculated from approved
+    // listings every time Explore loads, so popular pins grow automatically.
+    const LANDMARKS = {
+      Bhilai: [
+        { name: 'Nehru Nagar', aliases: ['nehru nagar'] },
+        { name: 'Smriti Nagar', aliases: ['smriti nagar'] },
+        { name: 'Junwani – Kohka', aliases: ['junwani', 'kohka'] },
+        { name: 'Civic Centre', aliases: ['civic centre', 'civic center'] },
+        { name: 'Akash Ganga – Supela', aliases: ['akash ganga', 'supela'] },
+        { name: 'Indira Market – Durg', aliases: ['indira market'] }
+      ],
+      Varanasi: [
+        { name: 'BHU – Lanka', aliases: ['lanka', 'bhu campus', 'bhu-lanka', 'iit bhu', 'hyderabad gate', 'lanka gate', 'ravidas gate'] },
+        { name: 'Godowlia', aliases: ['godowlia'] },
+        { name: 'Assi Ghat', aliases: ['assi ghat', 'near assi ghat', ', assi,', 'assi, varanasi'] },
+        { name: 'Sankat Mochan', aliases: ['sankat mochan'] },
+        { name: 'Manikarnika Ghat', aliases: ['manikarnika'] },
+        { name: 'Ravindrapuri', aliases: ['ravindrapuri'] },
+        { name: 'Sigra', aliases: ['sigra'] },
+        { name: 'Thatheri Bazaar', aliases: ['thatheri bazaar', 'thatheri bazar'] },
+        { name: 'Durgakund', aliases: ['durgakund'] }
+      ]
+    };
+
+    function getLandmarkForSpot(spot, city) {
+      const area = String(spot.area || '').toLowerCase();
+      const options = LANDMARKS[city] || [];
+      return options.find(place => place.aliases.some(alias => area.includes(alias)))?.name || '';
+    }
+
     function buildAreaChips() {
       const areaBox = document.getElementById('areaChips');
-      const cities = [...new Set(allSpots.map(s => extractCity(s.area)).filter(Boolean))];
-      if (cities.length <= 1) {
+      const city = activeArea;
+      const citySpots = allSpots.filter(spot => extractCity(spot.area).toLowerCase() === String(city).toLowerCase());
+      const counts = new Map();
+
+      citySpots.forEach(spot => {
+        const landmark = getLandmarkForSpot(spot, city);
+        if (landmark) counts.set(landmark, (counts.get(landmark) || 0) + 1);
+      });
+
+      const popular = (LANDMARKS[city] || [])
+        .map(place => ({ name: place.name, count: counts.get(place.name) || 0 }))
+        .filter(place => place.count >= 2);
+
+      if (city === 'All' || popular.length === 0) {
+        activeLandmark = 'All';
+        areaBox.innerHTML = '';
         areaBox.classList.add('hidden');
         return;
       }
+
+      if (!popular.some(place => place.name === activeLandmark)) activeLandmark = 'All';
       areaBox.classList.remove('hidden');
       areaBox.innerHTML = '';
 
-      ['All', ...cities].forEach(city => {
+      [{ name: 'All', count: citySpots.length }, ...popular].forEach(place => {
         const btn = document.createElement('button');
-        btn.className = "px-3 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap transition " +
-          (activeArea === city ? "bg-stone-900 text-white border-stone-900" : "bg-stone-100 text-stone-600 border-stone-200");
-        btn.textContent = city === 'All' ? "🇮🇳 All Cities" : "📍 " + city;
+        btn.className = "px-3 py-1.5 rounded-full text-[11px] font-bold border whitespace-nowrap transition " +
+          (activeLandmark === place.name
+            ? "bg-stone-900 text-white border-stone-900"
+            : "bg-white text-stone-600 border-stone-200 hover:border-orange-300");
+        btn.textContent = place.name === 'All'
+          ? '📍 All popular areas'
+          : `📍 ${place.name} · ${place.count}`;
         btn.onclick = () => {
-          activeArea = city;
+          activeLandmark = place.name;
           buildAreaChips();
           applyFilters();
         };
@@ -216,8 +266,7 @@
       });
     }
 
-
-    function selectCategory(id, label) {
+        function selectCategory(id, label) {
       activeCat = id;
       document.getElementById('activeFilterLabel').textContent = id === 'All' ? '🔥 Trending & Nearby Picks' : label;
       document.getElementById('foodMenuBox').classList.add('hidden');
@@ -338,10 +387,11 @@
       let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
         const catOk = activeCat === 'All' || s.category === activeCat;
         const areaOk = activeArea === 'All' || extractCity(s.area).toLowerCase() === activeArea.toLowerCase();
+        const landmarkOk = activeLandmark === 'All' || getLandmarkForSpot(s, activeArea) === activeLandmark;
 
         const savedOk = sort !== 'saved' || savedIds.includes(s.id);
         const qOk = s.spot_name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || (s.menu_items && s.menu_items.toLowerCase().includes(q));
-        return catOk && areaOk && savedOk && qOk;
+        return catOk && areaOk && landmarkOk && savedOk && qOk;
       });
 
       if (sort === 'recommended') list.sort((a, b) => ((b.rating * 2) + (b.likes || 0) - (b.dist ? b.dist * 0.5 : 0)) - ((a.rating * 2) + (a.likes || 0) - (a.dist ? a.dist * 0.5 : 0)));
