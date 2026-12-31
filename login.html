@@ -75,11 +75,15 @@
 
       try {
         if (mode === 'signup') {
-          const { error } = await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: name } }
-          });
+                 const { data, error } = await supaBaseClient.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            emailRedirectTo: 'https://gomazee.vercel.app',
+            data: { full_name: name }
+          }
+        });
+
           if (error) throw error;
           alert("Account ban gaya! Welcome to GoMazee 🎉");
         } else {
