@@ -117,16 +117,88 @@
     const OWNER_EMAIL = "aapka-email@gmail.com";
 
     const CATEGORY_EMOJIS = {
-      'Momos': '🥡', 'Gupchup': '🥟', 'Chaat': '🥟', 'Tamatar chaat': '🍅',
-      'South Indian': '🥞', 'Chai': '☕', 'Tea & Breakfast': '☕',
-      'Rolls': '🌯', 'Pizza': '🍕', 'Burgers': '🍔', 'Fast Food': '🍟',
-      'Samosa & Snacks': '🔺', 'Kachori': '🥯', 'Lassi': '🥛',
-      'Juice & Shakes': '🥤', 'Ice Cream': '🍨', 'Desserts': '🍰',
-      'Sweets': '🍬', 'Pav Bhaji': '🍛', 'Soya Chaap': '🍢',
-      'Fried Chicken': '🍗', 'Food Court': '🍽️', 'Dosa': '🥞',
-      'Paan': '🌿', 'Thandai': '🥛', 'Other': '✨'
-    };
-    let dynamicCategories = [];
+  "Momos": "🥡",
+  "Samosa": "🔺",
+  "Rolls": "🌯",
+  "Ice Cream": "🍨",
+  "Waffles": "🧇",
+  "Gupchup": "🥟",
+  "Chaat": "🥣",
+  "Kachori": "🥯",
+  "Burgers": "🍔",
+  "Pizza": "🍕",
+  "Sandwiches": "🥪",
+  "Fries": "🍟",
+  "Fast Food": "🍟",
+  "South Indian": "🥞",
+  "Dosa": "🥞",
+  "Idli": "🍘",
+  "Pav Bhaji": "🍛",
+  "Vada Pav": "🍔",
+  "Chole Kulche": "🫓",
+  "Litti Chokha": "🍲",
+  "Biryani": "🍚",
+  "Chinese": "🥡",
+  "Fried Chicken": "🍗",
+  "Soya Chaap": "🍢",
+  "Meals & Thali": "🍱",
+  "Juice & Shakes": "🥤",
+  "Tea & Chai": "☕",
+  "Coffee": "☕",
+  "Lassi": "🥛",
+  "Thandai": "🥛",
+  "Paan": "🌿",
+  "Sweets": "🍬",
+  "Desserts": "🍰",
+  "Bakery": "🥐",
+  "Street Food": "🍴",
+  "Food Court": "🍽️",
+  "Other": "✨"
+};
+    function normalizeFoodCategory(value) {
+      const raw = String(value || '').trim();
+      const v = raw.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      if (!v) return '';
+      if (v === 'other') return 'Other';
+      if (/waffle/.test(v)) return 'Waffles';
+      if (/ice cream|kulfi/.test(v)) return 'Ice Cream';
+      if (/samosa/.test(v)) return 'Samosa';
+      if (/roll/.test(v)) return 'Rolls';
+      if (/momo/.test(v)) return 'Momos';
+      if (/gupchup|golgappa|pani puri/.test(v)) return 'Gupchup';
+      if (/chaat|bhel|jhalmuri|moongodi/.test(v)) return 'Chaat';
+      if (/kachori/.test(v)) return 'Kachori';
+      if (/burger/.test(v)) return 'Burgers';
+      if (/pizza/.test(v)) return 'Pizza';
+      if (/sandwich/.test(v)) return 'Sandwiches';
+      if (/fries|chips/.test(v)) return 'Fries';
+      if (/dosa/.test(v)) return 'Dosa';
+      if (/idli|uttapam/.test(v)) return 'Idli';
+      if (/south indian/.test(v)) return 'South Indian';
+      if (/pav bhaji/.test(v)) return 'Pav Bhaji';
+      if (/vada pav/.test(v)) return 'Vada Pav';
+      if (/chole kulche|kulche/.test(v)) return 'Chole Kulche';
+      if (/litti|baati chokha/.test(v)) return 'Litti Chokha';
+      if (/biryani/.test(v)) return 'Biryani';
+      if (/chinese/.test(v)) return 'Chinese';
+      if (/fried chicken|chicken/.test(v)) return 'Fried Chicken';
+      if (/soya chaap/.test(v)) return 'Soya Chaap';
+      if (/thali|meals/.test(v)) return 'Meals & Thali';
+      if (/juice|shake|milkshake/.test(v)) return 'Juice & Shakes';
+      if (/chai|tea/.test(v)) return 'Tea & Chai';
+      if (/coffee/.test(v)) return 'Coffee';
+      if (/lassi/.test(v)) return 'Lassi';
+      if (/thandai/.test(v)) return 'Thandai';
+      if (/paan/.test(v)) return 'Paan';
+      if (/sweet|peda|malpua|rabri/.test(v)) return 'Sweets';
+      if (/dessert|cake|ice gola/.test(v)) return 'Desserts';
+      if (/bakery|pastry|bread/.test(v)) return 'Bakery';
+      if (/food court/.test(v)) return 'Food Court';
+      if (/street food|snack|cluster/.test(v)) return 'Street Food';
+      if (/fast food/.test(v)) return 'Fast Food';
+      return raw;
+    }
+        let dynamicCategories = [];
     const RATING_BADGES = {
       5: "⭐ 5 • Absolute Must-Try 🔥",
       4: "⭐ 4 • Solid Vibe 😋",
@@ -168,8 +240,8 @@
       const citySpots = allSpots.filter(spot => activeArea === 'All' || extractCity(spot.area).toLowerCase() === activeArea.toLowerCase());
       const grouped = new Map();
       citySpots.forEach(spot => {
-        const name = String(spot.category || '').trim();
-        if (!name) return;
+        const name = normalizeFoodCategory(spot.category);
+        if (!name || name === 'Other') return;
         const key = name.toLocaleLowerCase();
         if (!grouped.has(key)) grouped.set(key, { id: name, count: 0 });
         grouped.get(key).count++;
@@ -408,7 +480,7 @@
       const savedIds = getSavedIds();
 
       let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
-        const catOk = activeCat === 'All' || String(s.category || '').trim().toLowerCase() === activeCat.toLowerCase();
+        const catOk = activeCat === 'All' || normalizeFoodCategory(s.category).toLowerCase() === activeCat.toLowerCase();
         const areaOk = activeArea === 'All' || extractCity(s.area).toLowerCase() === activeArea.toLowerCase();
         const landmarkOk = activeLandmark === 'All' || normalizeLandmark(getLandmarkForSpot(s, activeArea)) === activeLandmark;
 
