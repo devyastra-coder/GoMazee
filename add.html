@@ -160,6 +160,14 @@
         .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))
         .map(category => ({ id: category.id, label: '🍴 ' + category.id + ' · ' + category.count }));
       ADD_CATEGORIES.push({ id: 'Other', label: '✨ Other / Add New Category' });
+
+      if (!editId) {
+        const defaultCategory = ADD_CATEGORIES[0];
+        document.getElementById('category').value = defaultCategory.id;
+        document.getElementById('catSelectedText').textContent = defaultCategory.label;
+        document.getElementById('customCatInput').classList.toggle('hidden', defaultCategory.id !== 'Other');
+        document.getElementById('customCatInput').required = defaultCategory.id === 'Other';
+      }
     }
 
     let lat = null, lng = null, ownerEmail = null, existingImageUrl = null;
