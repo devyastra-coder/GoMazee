@@ -174,8 +174,22 @@
     
         function extractCity(areaStr) {
       if (!areaStr) return '';
-      const parts = areaStr.split(',');
-      return parts[parts.length - 1].trim();
+      const address = String(areaStr).toLowerCase();
+
+      // Match the city names used by cities.html to the stored address formats.
+      if (address.includes('varanasi')) return 'Varanasi';
+      if (address.includes('bhilai') ||
+          (address.includes('durg') && address.includes('chhattisgarh'))) {
+        return 'Bhilai';
+      }
+
+      // Fallback for other cities: ignore country and state suffixes.
+      const ignored = ['india', 'uttar pradesh', 'chhattisgarh'];
+      const parts = String(areaStr).split(',').map(part => part.trim()).filter(Boolean);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        if (!ignored.includes(parts[i].toLowerCase())) return parts[i];
+      }
+      return '';
     }
 
     function buildAreaChips() {
