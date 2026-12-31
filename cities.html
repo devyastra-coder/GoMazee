@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Your City — GoMazee</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #fafaf9; color: #1c1917; min-height: 100vh;
+    }
+    header {
+      background: #fff; border-bottom: 1px solid #e7e5e4;
+      padding: 14px 18px; position: sticky; top: 0; z-index: 20;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .nav { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.25rem; font-weight: 800; text-decoration: none; color: #1c1917; }
+    .all-link {
+      font-size: 0.8rem; font-weight: 700; color: #ea580c;
+      background: #fff7ed; border: 1px solid #fed7aa; padding: 6px 12px;
+      border-radius: 10px; text-decoration: none;
+    }
+    main { padding: 24px 18px 40px; }
+    h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { font-size: 0.88rem; color: #57534e; margin: 4px 0 18px; }
+    .search {
+      width: 100%; padding: 12px 16px; border-radius: 14px;
+      border: 1.5px solid #e7e5e4; background: #fff; font-size: 0.92rem;
+      outline: none; margin-bottom: 22px;
+    }
+    .search:focus { border-color: #ea580c; }
+    .sec-label {
+      font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; color: #78716c; margin-bottom: 10px;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px; margin-bottom: 24px;
+    }
+    .city-btn {
+      background: #fff; border: 1.5px solid #e7e5e4; border-radius: 14px;
+      padding: 14px 12px; text-align: left; cursor: pointer; transition: 0.15s;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .city-btn:hover { border-color: #ea580c; background: #fff7ed; transform: translateY(-1px); }
+    .city-btn.hq { border-color: #fdba74; background: #fff7ed; }
+    .city-name { font-size: 0.92rem; font-weight: 800; color: #1c1917; }
+    .city-state { font-size: 0.72rem; color: #78716c; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap nav">
+      <a href="index.html" class="logo">GoMazee 🍽️</a>
+      <a href="explore.html?city=All" onclick="localStorage.setItem('gomazee_city','All')" class="all-link">🇮🇳 View All India</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Where are you exploring today? 📍</h1>
+    <p class="sub">Choose your city to see local street food stalls & drop new spots there.</p>
+
+    <input type="text" id="citySearch" class="search" oninput="filterCities()" placeholder="Search your city (e.g., Bhilai, Varanasi, Pune, Gwalior)..." />
+
+    <div class="sec-label">🔥 Active Hubs</div>
+    <div class="grid" id="activeGrid"></div>
+
+    <div class="sec-label">🇮🇳 All Cities</div>
+    <div class="grid" id="allGrid"></div>
+  </main>
+
+  <script>
+    const CITIES = [
+      { name: "Bhilai", state: "Chhattisgarh • HQ", active: true },
+      { name: "Raipur", state: "Chhattisgarh", active: true },
+      { name: "Kondagaon", state: "Chhattisgarh", active: true },
+      { name: "Varanasi", state: "Uttar Pradesh", active: true },
+      { name: "Prayagraj", state: "Uttar Pradesh", active: true },
+      { name: "Jaunpur", state: "Uttar Pradesh", active: true },
+      { name: "Gopalganj", state: "Bihar", active: true },
+      { name: "Pune", state: "Maharashtra", active: true },
+      { name: "Bengaluru", state: "Karnataka", active: true },
+      { name: "Gwalior", state: "Madhya Pradesh", active: false },
+      { name: "Indore", state: "Madhya Pradesh", active: false },
+      { name: "Bhopal", state: "Madhya Pradesh", active: false },
+      { name: "Jabalpur", state: "Madhya Pradesh", active: false },
+      { name: "Bilaspur", state: "Chhattisgarh", active: false },
+      { name: "Durg", state: "Chhattisgarh", active: false },
+      { name: "Lucknow", state: "Uttar Pradesh", active: false },
+      { name: "Kanpur", state: "Uttar Pradesh", active: false },
+      { name: "Agra", state: "Uttar Pradesh", active: false },
+      { name: "Noida", state: "Uttar Pradesh", active: false },
+      { name: "Patna", state: "Bihar", active: false },
+      { name: "Ranchi", state: "Jharkhand", active: false },
+      { name: "Mumbai", state: "Maharashtra", active: false },
+      { name: "Nagpur", state: "Maharashtra", active: false },
+      { name: "New Delhi", state: "Delhi NCR", active: false },
+      { name: "Jaipur", state: "Rajasthan", active: false },
+      { name: "Chandigarh", state: "Punjab & Haryana", active: false },
+      { name: "Hyderabad", state: "Telangana", active: false },
+      { name: "Chennai", state: "Tamil Nadu", active: false },
+      { name: "Kochi", state: "Kerala", active: false },
+      { name: "Kolkata", state: "West Bengal", active: false },
+      { name: "Guwahati", state: "Assam", active: false },
+      { name: "Ahmedabad", state: "Gujarat", active: false },
+      { name: "Surat", state: "Gujarat", active: false }
+    ];
+
+    function pickCity(cityName) {
+      localStorage.setItem('gomazee_city', cityName);
+      window.location.assign('explore.html?city=' + encodeURIComponent(cityName));
+    }
+
+    function renderCities(list) {
+      const activeBox = document.getElementById('activeGrid');
+      const allBox = document.getElementById('allGrid');
+      activeBox.innerHTML = '';
+      allBox.innerHTML = '';
+
+      list.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'city-btn' + (c.name === 'Bhilai' ? ' hq' : '');
+        btn.onclick = () => pickCity(c.name);
+        btn.innerHTML = `<span class="city-name">${c.name === 'Bhilai' ? '🏠 ' : '📍 '}${c.name}</span><span class="city-state">${c.state}</span>`;
+        if (c.active) activeBox.appendChild(btn);
+        else allBox.appendChild(btn);
+      });
+    }
+
+    function filterCities() {
+      const q = document.getElementById('citySearch').value.toLowerCase().trim();
+      renderCities(CITIES.filter(c => c.name.toLowerCase().includes(q) || c.state.toLowerCase().includes(q)));
+    }
+
+    renderCities(CITIES);
+  </script>
+
+</body>
+</html>

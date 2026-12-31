@@ -191,6 +191,12 @@
       }
       ownerEmail = data.user.email;
       if (editId) loadSpotForEdit(editId);
+            const chosenCity = localStorage.getItem('gomazee_city');
+      const areaEl = document.getElementById('areaInput');
+      if (!editId && chosenCity && chosenCity !== 'All' && !areaEl.value) {
+        areaEl.placeholder = `Area / Landmark in ${chosenCity} (e.g., Main Market, ${chosenCity})`;
+      }
+
     }
     async function loadSpotForEdit(id) {
       document.getElementById('pageTitle').textContent = "Edit GoMazee Spot ✏️";
@@ -318,11 +324,16 @@
           : selectedCat;
 
         const isOwnerUser = (ownerEmail === OWNER_EMAIL);
+        const rawArea = document.getElementById('areaInput').value.trim();
+        const chosenCity = localStorage.getItem('gomazee_city');
+        const finalArea = (!editId && chosenCity && chosenCity !== 'All' && !rawArea.toLowerCase().includes(chosenCity.toLowerCase()))
+          ? `${rawArea}, ${chosenCity}`
+          : rawArea;
 
         const spotData = {
           spot_name: document.getElementById('spotName').value.trim(),
           category: finalCategory,
-          area: document.getElementById('areaInput').value.trim(),
+          area: finalArea,
           menu_items: document.getElementById('menuInput').value.trim(),
           rating: parseInt(document.getElementById('ratingInput').value),
           review: document.getElementById('reviewInput').value.trim(),
