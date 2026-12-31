@@ -52,7 +52,7 @@
           <span id="catSelectedText">🥡 Momos</span>
           <span class="text-xs text-orange-600 font-extrabold">Pick Vibe ▼</span>
         </button>
-          <p class="text-[10px] text-stone-400 mt-1">Popular categories in your selected city. A new category joins this list after 2 approved spots.</p>
+          <p class="text-[10px] text-stone-400 mt-1">Choose from the full food-category list. Counts show approved listings in your selected city; Explore chips appear after 2 listings.</p>
         <div id="catPickerGrid" class="hidden mt-2 p-2.5 bg-white border border-stone-200 rounded-2xl shadow-lg grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto"></div>
         <input type="text" id="customCatInput" placeholder="Apni dish / category likho (e.g. Kulhad Pizza, Shawarma)" class="hidden w-full mt-2 p-2.5 border border-orange-300 bg-orange-50/40 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-orange-500" />
       </div>
@@ -127,7 +127,52 @@
       1: "1/5 — Total Regret 💀"
     };
 
+    const FOOD_CATEGORIES = [{"id":"Momos","emoji":"🥡"},{"id":"Samosa","emoji":"🔺"},{"id":"Rolls","emoji":"🌯"},{"id":"Ice Cream","emoji":"🍨"},{"id":"Waffles","emoji":"🧇"},{"id":"Gupchup","emoji":"🥟"},{"id":"Chaat","emoji":"🥣"},{"id":"Kachori","emoji":"🥯"},{"id":"Burgers","emoji":"🍔"},{"id":"Pizza","emoji":"🍕"},{"id":"Sandwiches","emoji":"🥪"},{"id":"Fries","emoji":"🍟"},{"id":"Fast Food","emoji":"🍟"},{"id":"South Indian","emoji":"🥞"},{"id":"Dosa","emoji":"🥞"},{"id":"Idli","emoji":"🍘"},{"id":"Pav Bhaji","emoji":"🍛"},{"id":"Vada Pav","emoji":"🍔"},{"id":"Chole Kulche","emoji":"🫓"},{"id":"Litti Chokha","emoji":"🍲"},{"id":"Biryani","emoji":"🍚"},{"id":"Chinese","emoji":"🥡"},{"id":"Fried Chicken","emoji":"🍗"},{"id":"Soya Chaap","emoji":"🍢"},{"id":"Meals & Thali","emoji":"🍱"},{"id":"Juice & Shakes","emoji":"🥤"},{"id":"Tea & Chai","emoji":"☕"},{"id":"Coffee","emoji":"☕"},{"id":"Lassi","emoji":"🥛"},{"id":"Thandai","emoji":"🥛"},{"id":"Paan","emoji":"🌿"},{"id":"Sweets","emoji":"🍬"},{"id":"Desserts","emoji":"🍰"},{"id":"Bakery","emoji":"🥐"},{"id":"Street Food","emoji":"🍴"},{"id":"Food Court","emoji":"🍽️"},{"id":"Other","emoji":"✨"}];
     let ADD_CATEGORIES = [];
+
+    function normalizeFoodCategory(value) {
+      const raw = String(value || '').trim();
+      const v = raw.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      if (!v) return '';
+      if (v === 'other') return 'Other';
+      if (/waffle/.test(v)) return 'Waffles';
+      if (/ice cream|kulfi/.test(v)) return 'Ice Cream';
+      if (/samosa/.test(v)) return 'Samosa';
+      if (/roll/.test(v)) return 'Rolls';
+      if (/momo/.test(v)) return 'Momos';
+      if (/gupchup|golgappa|pani puri/.test(v)) return 'Gupchup';
+      if (/chaat|bhel|jhalmuri|moongodi/.test(v)) return 'Chaat';
+      if (/kachori/.test(v)) return 'Kachori';
+      if (/burger/.test(v)) return 'Burgers';
+      if (/pizza/.test(v)) return 'Pizza';
+      if (/sandwich/.test(v)) return 'Sandwiches';
+      if (/fries|chips/.test(v)) return 'Fries';
+      if (/dosa/.test(v)) return 'Dosa';
+      if (/idli|uttapam/.test(v)) return 'Idli';
+      if (/south indian/.test(v)) return 'South Indian';
+      if (/pav bhaji/.test(v)) return 'Pav Bhaji';
+      if (/vada pav/.test(v)) return 'Vada Pav';
+      if (/chole kulche|kulche/.test(v)) return 'Chole Kulche';
+      if (/litti|baati chokha/.test(v)) return 'Litti Chokha';
+      if (/biryani/.test(v)) return 'Biryani';
+      if (/chinese/.test(v)) return 'Chinese';
+      if (/fried chicken|chicken/.test(v)) return 'Fried Chicken';
+      if (/soya chaap/.test(v)) return 'Soya Chaap';
+      if (/thali|meals/.test(v)) return 'Meals & Thali';
+      if (/juice|shake|milkshake/.test(v)) return 'Juice & Shakes';
+      if (/chai|tea/.test(v)) return 'Tea & Chai';
+      if (/coffee/.test(v)) return 'Coffee';
+      if (/lassi/.test(v)) return 'Lassi';
+      if (/thandai/.test(v)) return 'Thandai';
+      if (/paan/.test(v)) return 'Paan';
+      if (/sweet|peda|malpua|rabri/.test(v)) return 'Sweets';
+      if (/dessert|cake|ice gola/.test(v)) return 'Desserts';
+      if (/bakery|pastry|bread/.test(v)) return 'Bakery';
+      if (/food court/.test(v)) return 'Food Court';
+      if (/street food|snack|cluster/.test(v)) return 'Street Food';
+      if (/fast food/.test(v)) return 'Fast Food';
+      return raw;
+    }
 
     function extractCityForCategories(areaStr) {
       const address = String(areaStr || '').toLowerCase();
@@ -142,31 +187,24 @@
     async function loadCategoryOptions() {
       const chosenCity = localStorage.getItem('gomazee_city') || 'All';
       const { data, error } = await supabaseClient.from('spots').select('category,area').eq('is_approved', true);
-      if (error) {
-        ADD_CATEGORIES = [{ id: 'Other', label: '✨ Other / Add New Category' }];
-        return;
-      }
       const counts = new Map();
-      (data || []).forEach(spot => {
+      if (!error) (data || []).forEach(spot => {
         if (chosenCity !== 'All' && extractCityForCategories(spot.area).toLowerCase() !== chosenCity.toLowerCase()) return;
-        const name = String(spot.category || '').trim();
-        if (!name || name.toLowerCase() === 'other') return;
-        const key = name.toLowerCase();
-        if (!counts.has(key)) counts.set(key, { id: name, count: 0 });
-        counts.get(key).count++;
+        const name = normalizeFoodCategory(spot.category);
+        if (!name || name === 'Other') return;
+        counts.set(name, (counts.get(name) || 0) + 1);
       });
-      ADD_CATEGORIES = [...counts.values()]
-        .filter(category => category.count >= 2)
-        .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))
-        .map(category => ({ id: category.id, label: '🍴 ' + category.id + ' · ' + category.count }));
+
+      ADD_CATEGORIES = FOOD_CATEGORIES.map(category => {
+        const count = counts.get(category.id) || 0;
+        return { id: category.id, label: category.emoji + ' ' + category.id + (count ? ' · ' + count : '') };
+      });
       ADD_CATEGORIES.push({ id: 'Other', label: '✨ Other / Add New Category' });
 
       if (!editId) {
-        const defaultCategory = ADD_CATEGORIES[0];
+        const defaultCategory = ADD_CATEGORIES.find(category => category.id === 'Momos') || ADD_CATEGORIES[0];
         document.getElementById('category').value = defaultCategory.id;
         document.getElementById('catSelectedText').textContent = defaultCategory.label;
-        document.getElementById('customCatInput').classList.toggle('hidden', defaultCategory.id !== 'Other');
-        document.getElementById('customCatInput').required = defaultCategory.id === 'Other';
       }
     }
 
@@ -240,7 +278,8 @@
       if (error || !data) return alert("Spot load nahi ho paya!");
 
       document.getElementById('spotName').value = data.spot_name || '';
-      const matched = ADD_CATEGORIES.find(c => c.id === data.category);
+      const canonicalCategory = normalizeFoodCategory(data.category);
+      const matched = ADD_CATEGORIES.find(c => c.id === canonicalCategory);
       if (matched && matched.id !== 'Other') {
         document.getElementById('category').value = matched.id;
         document.getElementById('catSelectedText').textContent = matched.label;
@@ -355,7 +394,7 @@
         const selectedCat = document.getElementById('category').value;
         const finalCategory = (selectedCat === 'Other')
           ? (document.getElementById('customCatInput').value.trim() || 'Other')
-          : selectedCat;
+          : normalizeFoodCategory(selectedCat);
 
         const isOwnerUser = (ownerEmail === OWNER_EMAIL);
         const rawArea = document.getElementById('areaInput').value.trim();
