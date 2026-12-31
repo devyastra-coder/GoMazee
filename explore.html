@@ -116,28 +116,17 @@
     // YAHAN APNA ADMIN LOGIN EMAIL LIKHEIN:
     const OWNER_EMAIL = "aapka-email@gmail.com";
 
-    const CATEGORIES = [
-      { id: 'All', label: '🍽️ All Spots', quick: true },
-      { id: 'Momos', label: '🥡 Momos', quick: true },
-      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Chaat & Golgappe', quick: true },
-      { id: 'South Indian', label: '🥞 South Indian', quick: true },
-      { id: 'Chai & Bun Maska', label: '☕ Chai & Snacks', quick: true },
-      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls & Biryani', quick: true },
-      { id: 'Desserts & Bakery', label: '🍰 Desserts', quick: true },
-      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi', quick: false },
-      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa & Kachori', quick: false },
-      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature', quick: false },
-      { id: 'Litti & Baati Chokha', label: '🔥 Litti Chokha', quick: false },
-      { id: 'Noodles & Chinese', label: '🍜 Chinese & Noodles', quick: false },
-      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Vada Pav & Chaat', quick: false },
-      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori & Chaap', quick: false },
-      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream & Kulfi', quick: false },
-      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee & Shakes', quick: false },
-      { id: 'Pizza, Burgers & Fries', label: '🍕 Burgers & Fries', quick: false },
-      { id: 'Egg & Omelette Stalls', label: '🍳 Egg & Omelette', quick: false },
-      { id: 'Other', label: '✨ Other Gems', quick: false }
-    ];
-
+    const CATEGORY_EMOJIS = {
+      'Momos': '🥡', 'Gupchup': '🥟', 'Chaat': '🥟', 'Tamatar chaat': '🍅',
+      'South Indian': '🥞', 'Chai': '☕', 'Tea & Breakfast': '☕',
+      'Rolls': '🌯', 'Pizza': '🍕', 'Burgers': '🍔', 'Fast Food': '🍟',
+      'Samosa & Snacks': '🔺', 'Kachori': '🥯', 'Lassi': '🥛',
+      'Juice & Shakes': '🥤', 'Ice Cream': '🍨', 'Desserts': '🍰',
+      'Sweets': '🍬', 'Pav Bhaji': '🍛', 'Soya Chaap': '🍢',
+      'Fried Chicken': '🍗', 'Food Court': '🍽️', 'Dosa': '🥞',
+      'Paan': '🌿', 'Thandai': '🥛', 'Other': '✨'
+    };
+    let dynamicCategories = [];
     const RATING_BADGES = {
       5: "⭐ 5 • Absolute Must-Try 🔥",
       4: "⭐ 4 • Solid Vibe 😋",
@@ -154,22 +143,45 @@
       grid.innerHTML = '';
       quick.innerHTML = '';
 
-      CATEGORIES.forEach(c => {
+      const items = [{ id: 'All', label: '🍽️ All Spots', count: allSpots.filter(s => activeArea === 'All' || extractCity(s.area).toLowerCase() === activeArea.toLowerCase()).length }, ...dynamicCategories];
+      if (activeCat !== 'All' && !items.some(c => c.id.toLowerCase() === activeCat.toLowerCase())) activeCat = 'All';
+
+      items.forEach((c, index) => {
         const btn = document.createElement('button');
         btn.className = "text-left p-2.5 rounded-xl border bg-stone-50 hover:bg-orange-50 hover:border-orange-300 transition";
-        btn.textContent = c.label;
+        btn.textContent = c.label + (c.id === 'All' ? '' : ' · ' + c.count);
         btn.onclick = () => selectCategory(c.id, c.label);
         grid.appendChild(btn);
 
-        if (c.quick) {
+        if (c.id === 'All' || index <= 5) {
           const chip = document.createElement('button');
           chip.className = "px-3.5 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition " +
-            (activeCat === c.id ? "bg-orange-600 text-white border-orange-600 shadow-sm" : "bg-white text-stone-700 border-stone-200 hover:border-orange-300");
+            (activeCat.toLowerCase() === c.id.toLowerCase() ? "bg-orange-600 text-white border-orange-600 shadow-sm" : "bg-white text-stone-700 border-stone-200 hover:border-orange-300");
           chip.textContent = c.label;
           chip.onclick = () => selectCategory(c.id, c.label);
           quick.appendChild(chip);
         }
       });
+    }
+
+    function buildCategoryOptions() {
+      const citySpots = allSpots.filter(spot => activeArea === 'All' || extractCity(spot.area).toLowerCase() === activeArea.toLowerCase());
+      const grouped = new Map();
+      citySpots.forEach(spot => {
+        const name = String(spot.category || '').trim();
+        if (!name) return;
+        const key = name.toLocaleLowerCase();
+        if (!grouped.has(key)) grouped.set(key, { id: name, count: 0 });
+        grouped.get(key).count++;
+      });
+      dynamicCategories = [...grouped.values()]
+        .filter(category => category.count >= 2)
+        .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))
+        .map(category => ({
+          ...category,
+          label: (CATEGORY_EMOJIS[category.id] || '🍴') + ' ' + category.id
+        }));
+      buildMenus();
     }
     
         function extractCity(areaStr) {
@@ -290,7 +302,6 @@
     }
 
     async function initApp() {
-      buildMenus();
             const urlCity = new URLSearchParams(window.location.search).get('city');
       const savedCity = urlCity || localStorage.getItem('gomazee_city') || 'All';
       activeArea = savedCity;
@@ -318,6 +329,7 @@
       }
 
       buildAreaChips();
+      buildCategoryOptions();
       applyFilters();
     }
 
@@ -396,7 +408,7 @@
       const savedIds = getSavedIds();
 
       let list = allSpots.map(s => ({ ...s, dist: calcKm(uLat, uLng, s.lat, s.lng) })).filter(s => {
-        const catOk = activeCat === 'All' || s.category === activeCat;
+        const catOk = activeCat === 'All' || String(s.category || '').trim().toLowerCase() === activeCat.toLowerCase();
         const areaOk = activeArea === 'All' || extractCity(s.area).toLowerCase() === activeArea.toLowerCase();
         const landmarkOk = activeLandmark === 'All' || normalizeLandmark(getLandmarkForSpot(s, activeArea)) === activeLandmark;
 
