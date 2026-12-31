@@ -52,6 +52,7 @@
           <span id="catSelectedText">🥡 Momos</span>
           <span class="text-xs text-orange-600 font-extrabold">Pick Vibe ▼</span>
         </button>
+          <p class="text-[10px] text-stone-400 mt-1">Popular categories in your selected city. A new category joins this list after 2 approved spots.</p>
         <div id="catPickerGrid" class="hidden mt-2 p-2.5 bg-white border border-stone-200 rounded-2xl shadow-lg grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto"></div>
         <input type="text" id="customCatInput" placeholder="Apni dish / category likho (e.g. Kulhad Pizza, Shawarma)" class="hidden w-full mt-2 p-2.5 border border-orange-300 bg-orange-50/40 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-orange-500" />
       </div>
@@ -126,26 +127,40 @@
       1: "1/5 — Total Regret 💀"
     };
 
-    const ADD_CATEGORIES = [
-      { id: 'Momos', label: '🥡 Momos' },
-      { id: 'Gupchup, Chaat & Tikki', label: '🥟 Chaat & Tikki' },
-      { id: 'Poha & Jalebi', label: '🥣 Poha & Jalebi' },
-      { id: 'Samosa, Kachori & Pakoda', label: '🔺 Samosa & Kachori' },
-      { id: 'South Indian', label: '🥞 South Indian' },
-      { id: 'Chole Bhature & Kulche', label: '🫓 Chole Bhature' },
-      { id: 'Litti & Baati Chokha', label: '🔥 Litti Chokha' },
-      { id: 'Noodles & Chinese', label: '🍜 Chinese & Noodles' },
-      { id: 'Pav Bhaji, Vada Pav & Sandwich', label: '🍔 Vada Pav & Sandwich' },
-      { id: 'Rolls, Paratha & Biryani', label: '🌯 Rolls & Biryani' },
-      { id: 'Tandoori, Chaap & Tikka', label: '🍢 Tandoori & Chaap' },
-      { id: 'Desserts & Bakery', label: '🍰 Desserts & Bakery' },
-      { id: 'Ice Cream, Falooda & Kulfi', label: '🍨 Ice Cream & Kulfi' },
-      { id: 'Chai & Bun Maska', label: '☕ Chai & Bun Maska' },
-      { id: 'Coffee, Shakes & Juices', label: '🥤 Coffee & Shakes' },
-      { id: 'Pizza, Burgers & Fries', label: '🍕 Burgers & Fries' },
-      { id: 'Egg & Omelette Stalls', label: '🍳 Egg & Omelette' },
-      { id: 'Other', label: '✨ Other / Apna Likho' }
-    ];
+    let ADD_CATEGORIES = [];
+
+    function extractCityForCategories(areaStr) {
+      const address = String(areaStr || '').toLowerCase();
+      if (address.includes('varanasi')) return 'Varanasi';
+      if (address.includes('bhilai') || (address.includes('durg') && address.includes('chhattisgarh'))) return 'Bhilai';
+      const ignored = ['india', 'uttar pradesh', 'chhattisgarh'];
+      const parts = String(areaStr || '').split(',').map(part => part.trim()).filter(Boolean);
+      for (let i = parts.length - 1; i >= 0; i--) if (!ignored.includes(parts[i].toLowerCase())) return parts[i];
+      return '';
+    }
+
+    async function loadCategoryOptions() {
+      const chosenCity = localStorage.getItem('gomazee_city') || 'All';
+      const { data, error } = await supabaseClient.from('spots').select('category,area').eq('is_approved', true);
+      if (error) {
+        ADD_CATEGORIES = [{ id: 'Other', label: '✨ Other / Add New Category' }];
+        return;
+      }
+      const counts = new Map();
+      (data || []).forEach(spot => {
+        if (chosenCity !== 'All' && extractCityForCategories(spot.area).toLowerCase() !== chosenCity.toLowerCase()) return;
+        const name = String(spot.category || '').trim();
+        if (!name || name.toLowerCase() === 'other') return;
+        const key = name.toLowerCase();
+        if (!counts.has(key)) counts.set(key, { id: name, count: 0 });
+        counts.get(key).count++;
+      });
+      ADD_CATEGORIES = [...counts.values()]
+        .filter(category => category.count >= 2)
+        .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))
+        .map(category => ({ id: category.id, label: '🍴 ' + category.id + ' · ' + category.count }));
+      ADD_CATEGORIES.push({ id: 'Other', label: '✨ Other / Add New Category' });
+    }
 
     let lat = null, lng = null, ownerEmail = null, existingImageUrl = null;
     const urlParams = new URLSearchParams(window.location.search);
@@ -199,7 +214,8 @@
         return;
       }
       ownerEmail = data.user.email;
-      if (editId) loadSpotForEdit(editId);
+      await loadCategoryOptions();
+      if (editId) await loadSpotForEdit(editId);
             const chosenCity = localStorage.getItem('gomazee_city');
       const areaEl = document.getElementById('areaInput');
       if (!editId && chosenCity && chosenCity !== 'All' && !areaEl.value) {
