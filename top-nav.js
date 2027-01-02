@@ -57,20 +57,45 @@
     header.querySelector('.gm-topbar-inner').appendChild(pageTitle);
   }
 
-  // Wait for config.js on pages that load Supabase dynamically.
+  // Render a compact identity chip for signed-in users.
   const loginLink = header.querySelector('.gm-login');
   const mobileProfileLink = header.querySelector('.gm-mobile-links a[href="profile.html"]');
-  const syncAuthNavigation = (session) => {
+  const escapeHTML = (value) => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const syncAuthNavigation = async (session) => {
     const signedIn = Boolean(session && session.user);
-    if (loginLink) {
-      loginLink.textContent = signedIn ? 'My profile' : 'Log in';
-      loginLink.href = signedIn ? 'profile.html' : 'login.html';
-      loginLink.setAttribute('aria-label', signedIn ? 'Open your profile' : 'Log in');
+    if (!loginLink) return;
+    loginLink.href = signedIn ? 'profile.html' : 'login.html';
+    loginLink.classList.toggle('gm-user-chip', signedIn);
+    if (!signedIn) {
+      loginLink.textContent = 'Log in';
+      loginLink.removeAttribute('aria-label');
+      return;
     }
-    if (mobileProfileLink) {
-      mobileProfileLink.textContent = signedIn ? 'My profile' : 'Log in';
-      mobileProfileLink.href = signedIn ? 'profile.html' : 'login.html';
+    const user = session.user;
+    const client = window.supabaseClient;
+    let profile = null;
+    let badge = null;
+    if (client) {
+      const [{ data: profileData }, { data: earned }] = await Promise.all([
+        client.from('user_profiles').select('display_name,avatar_url').eq('user_id', user.id).maybeSingle(),
+        client.from('user_badges').select('badge_id').eq('user_id', user.id).limit(1)
+      ]);
+      profile = profileData;
+      if (earned && earned.length) {
+        const { data: badgeData } = await client.from('badge_definitions').select('name,icon').eq('id', earned[0].badge_id).maybeSingle();
+        badge = badgeData;
+      }
     }
+    const name = profile?.display_name || user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Foodie';
+    const avatar = profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || '';
+    const initial = escapeHTML(name.trim().charAt(0).toUpperCase() || 'F');
+    const avatarMarkup = avatar
+      ? '<img class="gm-user-avatar" src="'+escapeHTML(avatar)+'" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"> <span class="gm-user-avatar gm-user-avatar-fallback" style="display:none">'+initial+'</span>'
+      : '<span class="gm-user-avatar gm-user-avatar-fallback">'+initial+'</span>';
+    const badgeMarkup = badge ? '<span class="gm-user-badge" title="'+escapeHTML(badge.name)+'">'+escapeHTML(badge.icon || '🏅')+'</span>' : '';
+    loginLink.innerHTML = avatarMarkup+'<span class="gm-user-name">'+escapeHTML(name)+'</span>'+badgeMarkup;
+    loginLink.setAttribute('aria-label', 'Open '+name+' profile');
+    if (mobileProfileLink) mobileProfileLink.textContent = '👤 '+name+' · Profile';
   };
   const connectAuthNavigation = () => {
     const client = window.supabaseClient;
@@ -107,6 +132,11 @@
     .gm-top-actions{display:flex;align-items:center;gap:9px}
     .gm-login,.gm-add{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
     .gm-login{background:#fff;border:1px solid #f0e7dd;color:#51473f}
+    .gm-login.gm-user-chip{gap:8px;padding:5px 10px 5px 5px;border-radius:999px;max-width:220px}
+    .gm-user-avatar{width:32px;height:32px;flex:0 0 32px;object-fit:cover;border-radius:50%;background:#ffeadc;color:#a84417;display:grid;place-items:center;font-size:13px;font-weight:900}
+    .gm-user-avatar-fallback{display:grid}
+    .gm-user-name{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .gm-user-badge{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:50%;background:#fff0c7;border:1px solid #f3d58a;font-size:13px}
     .gm-add{background:#ef6b2e;color:#fff;box-shadow:0 7px 16px #ef6b2e30}
     .gm-menu{display:none;border:1px solid #f0e7dd;background:#fff;color:#211b16;border-radius:11px;padding:8px 11px;font-size:18px}
     .gm-mobile-links{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:0 0 14px;gap:9px;flex-wrap:wrap}
@@ -119,7 +149,7 @@
       .gm-brand{font-size:20px;gap:7px}.gm-brand-mark{width:32px;height:32px}
       .gm-city,.gm-city-live{font-size:11px;padding:7px 9px}
       .gm-main-links{display:none}.gm-top-actions{margin-left:auto;gap:6px}
-      .gm-login,.gm-add{padding:9px 10px;font-size:11px}
+      .gm-login,.gm-add{padding:9px 10px;font-size:11px}.gm-login.gm-user-chip{padding:4px 7px 4px 4px;max-width:145px}.gm-user-name{max-width:68px}.gm-user-avatar{width:28px;height:28px;flex-basis:28px}
       .gm-menu{display:block}
       .gm-mobile-links{width:calc(100% - 28px)}
       .gm-page-context{display:none}
