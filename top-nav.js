@@ -15,8 +15,10 @@
   header.className = 'gm-topbar';
   header.innerHTML = `
     <div class="gm-topbar-inner">
-      <a class="gm-brand" href="index.html" aria-label="GoMazee home"><span class="gm-brand-mark">G</span><span>GoMazee</span></a>
-      <a class="gm-city" href="cities.html" aria-label="Choose city">📍 <span>Choose City</span> <span aria-hidden="true">▾</span></a>
+      <div class="gm-brand-group">
+        <a class="gm-brand" href="index.html" aria-label="GoMazee home"><span class="gm-brand-mark">G</span><span>GoMazee</span></a>
+        <a class="gm-city" href="cities.html" aria-label="Choose city">📍 <span>Choose City</span> <span aria-hidden="true">▾</span></a>
+      </div>
       <nav class="gm-main-links" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="explore.html" ${page === 'explore.html' && !saved ? 'aria-current="page"' : ''}>Explore</a>
@@ -123,9 +125,10 @@
     .gm-topbar{position:sticky;top:0;z-index:1000;width:100%;background:rgba(255,250,244,.94);color:#211b16;border-bottom:1px solid #f0e7dd;box-shadow:0 5px 22px rgba(47,32,20,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-family:'DM Sans',system-ui,sans-serif}
     .gm-topbar *{box-sizing:border-box}
     .gm-topbar-inner{width:min(1160px,calc(100% - 40px));min-height:72px;margin:auto;display:flex;align-items:center;gap:22px}
+    .gm-brand-group{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;flex:0 0 auto}
     .gm-brand{display:flex;align-items:center;gap:10px;color:#211b16;text-decoration:none;font:800 23px Manrope,'DM Sans',system-ui,sans-serif;letter-spacing:-1px;white-space:nowrap}
     .gm-brand-mark{width:36px;height:36px;border-radius:12px;background:#ef6b2e;color:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 6px 15px #ef6b2e30}
-    .gm-city,.gm-city-live{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #f0e2d5;border-radius:999px;background:#fff;color:#8e431f;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+    .gm-city,.gm-city-live{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #f0e2d5;border-radius:999px;background:#fff;color:#8e431f;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
     .gm-main-links{display:flex;align-items:center;justify-content:center;gap:26px;flex:1}
     .gm-main-links a,.gm-mobile-links a{color:#655b52;text-decoration:none;font-size:13px;font-weight:700}
     .gm-main-links a:hover,.gm-main-links a[aria-current="page"]{color:#d95019}
@@ -145,16 +148,16 @@
     .gm-owner-controls{display:flex;align-items:center;gap:6px}
     .gm-page-context{font-size:13px;font-weight:800;color:#655b52;min-width:0}
     @media(max-width:760px){
-      .gm-topbar-inner{width:calc(100% - 28px);min-height:64px;gap:9px}
+      .gm-topbar-inner{width:calc(100% - 28px);min-height:72px;gap:9px}
       .gm-brand{font-size:20px;gap:7px}.gm-brand-mark{width:32px;height:32px}
-      .gm-city,.gm-city-live{font-size:11px;padding:7px 9px}
+      .gm-city,.gm-city-live{font-size:10px;padding:5px 8px}
       .gm-main-links{display:none}.gm-top-actions{margin-left:auto;gap:6px}
       .gm-login,.gm-add{padding:9px 10px;font-size:11px}.gm-login.gm-user-chip{padding:4px 7px 4px 4px;max-width:145px}.gm-user-name{max-width:68px}.gm-user-avatar{width:28px;height:28px;flex-basis:28px}
       .gm-menu{display:block}
       .gm-mobile-links{width:calc(100% - 28px)}
       .gm-page-context{display:none}
     }
-    @media(max-width:390px){.gm-topbar-inner{gap:6px}.gm-brand{font-size:18px}.gm-city,.gm-city-live{padding:6px 7px;font-size:10px}.gm-top-actions .gm-add{padding:8px}.gm-login{padding:8px}}
+    @media(max-width:390px){.gm-topbar-inner{gap:6px}.gm-brand{font-size:18px}.gm-city,.gm-city-live{padding:4px 7px;font-size:10px}.gm-top-actions .gm-add{padding:8px}.gm-login{padding:8px}}
   `;
   document.head.appendChild(style);
 })();
