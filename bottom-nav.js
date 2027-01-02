@@ -1,10 +1,10 @@
 // Shared GoMazee bottom navigation
 (() => {
-  const saved = location.pathname.endsWith('/explore.html') && new URLSearchParams(location.search).get('saved') === '1';
+  const saved = location.pathname.endsWith('/saved.html') || (location.pathname.endsWith('/explore.html') && new URLSearchParams(location.search).get('saved') === '1');
   const page = location.pathname.split('/').pop();
   const items = [
     ['Home','index.html','home',page === 'index.html' || page === ''],
-    ['Saved','explore.html?saved=1','bookmark',saved],
+    ['Saved','saved.html','bookmark',saved],
     ['Explore','explore.html','compass',page === 'explore.html' && !saved],
     ['Sizzlers','shorts.html','video',page === 'shorts.html'],
     ['Profile','profile.html','user',page === 'profile.html']
