@@ -138,7 +138,7 @@
     .gm-user-avatar-fallback{display:grid}
     .gm-user-name{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .gm-user-badge{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:50%;background:#fff0c7;border:1px solid #f3d58a;font-size:13px}
-    .gm-add{background:#ef6b2e;color:#fff;box-shadow:0 7px 16px #ef6b2e30}
+    .gm-add{background:#ef6b2e;color:#fff;box-shadow:0 7px 16px #ef6b2e30;border:0;cursor:pointer}
     .gm-menu{display:none;border:1px solid #f0e7dd;background:#fff;color:#211b16;border-radius:11px;padding:8px 11px;font-size:18px}
     .gm-mobile-links{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:0 0 14px;gap:9px;flex-wrap:wrap}
     .gm-mobile-links:not([hidden]){display:flex}
