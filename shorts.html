@@ -32,7 +32,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 .sheet{width:min(540px,100%);max-height:88dvh;overflow:auto;background:#fff;color:#241b16;border-radius:24px 24px 18px 18px;padding:20px}
 .sheet h2{font-size:20px;font-weight:950}.field{width:100%;border:1px solid #e7ddd4;border-radius:12px;padding:12px;margin-top:7px;background:#fff;color:#241b16;font-size:14px}
 .primary{width:100%;padding:13px;border-radius:13px;background:#ef6b2e;color:#fff;font-weight:900;border:0;margin-top:14px}.secondary{border:1px solid #e7ddd4;border-radius:12px;padding:10px 14px;background:#fff;color:#51443b;font-weight:800}
-.comment-list{max-height:42vh;overflow:auto}.comment-row{padding:11px 0;border-bottom:1px solid #f0e9e3;font-size:13px}.muted{color:#897d73;font-size:12px}
+.comment-list{max-height:42vh;overflow:auto}.comment-row{padding:11px 0;border-bottom:1px solid #f0e9e3;font-size:13px}.comment-replies{margin:8px 0 0 14px;padding-left:12px;border-left:2px solid #fed7aa}.reply-action{border:0;background:none;color:#ea580c;font-size:11px;font-weight:850;padding:6px 0}.replying-note{display:none;background:#fff7ed;color:#9a3412;border-radius:10px;padding:8px 10px;font-size:12px;margin-top:12px}.replying-note.show{display:flex;justify-content:space-between;align-items:center}.muted{color:#897d73;font-size:12px}
 @media(min-width:700px){.feed{width:min(460px,100%);margin:auto;height:calc(100dvh - 82px);height:calc(100svh - 82px)}.short-card{height:calc(100dvh - 82px);height:calc(100svh - 82px)}}
 @media(prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}.sizzler-create,.create-menu{transition:none}}
 </style>
@@ -51,14 +51,14 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 </section></div>
 <div class="modal" id="commentsModal" role="dialog" aria-modal="true"><section class="sheet">
 <div class="flex items-center justify-between mb-3"><h2>Comments</h2><button class="secondary" data-close="commentsModal">✕</button></div>
-<div id="commentList" class="comment-list"></div>
+<div id="commentList" class="comment-list"></div><div id="replyingNote" class="replying-note"><span id="replyingLabel">Replying to comment</span><button type="button" id="cancelReply" class="font-black">Cancel</button></div>
 <form id="commentForm" class="flex gap-2 mt-4"><input id="commentInput" class="field mt-0" maxlength="500" placeholder="Add a helpful comment…" required><button class="upload-open">Send</button></form>
 </section></div>
 <script>
 (() => {
  const client=window.supabaseClient;
  const feed=document.getElementById('feed');
- let currentUser=null, activeCommentShort=null, shorts=[], activeFeed='all';
+ let currentUser=null, activeCommentShort=null, activeReplyParent=null, activeReplyName='', shorts=[], activeFeed='all';
   const targetShort=new URLSearchParams(location.search).get('short');
  const demoComments={};
  let playbackObserver=null;
@@ -166,6 +166,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
    const demoCard=e.target.closest('.short-card[data-demo="true"]');
    const like=e.target.closest('[data-like]');if(like){const id=like.dataset.like,already=like.classList.contains('active');if(demoCard){like.classList.toggle('active',!already);const count=like.nextElementSibling;count.textContent=String(Math.max(0,Number(count.textContent||0)+(already?-1:1)));return;}if(!currentUser){location.href='login.html?next=shorts.html';return;}const res=already?await client.from('short_likes').delete().eq('short_id',id).eq('user_id',currentUser.id):await client.from('short_likes').insert({short_id:id,user_id:currentUser.id});if(res.error){alert('Could not update like: '+res.error.message);return;}like.classList.toggle('active',!already);const count=like.nextElementSibling;count.textContent=String(Math.max(0,Number(count.textContent||0)+(already?-1:1)));return;}
    const save=e.target.closest('[data-save]');if(save){if(!currentUser){location.href='login.html?next=shorts.html';return;}const id=save.dataset.save,exists=save.classList.contains('active');save.disabled=true;const res=exists?await client.from('short_saves').delete().eq('short_id',id).eq('user_id',currentUser.id):await client.from('short_saves').insert({short_id:id,user_id:currentUser.id});save.disabled=false;if(res.error){alert('Could not '+(exists?'remove saved post':'save post')+': '+res.error.message);return;}save.classList.toggle('active',!exists);save.setAttribute('aria-label',exists?'Save post':'Unsave post');save.title=exists?'Save':'Saved';save.nextElementSibling.textContent=exists?'Save':'Saved';return;}
+    const reply=e.target.closest('[data-reply]');if(reply){activeReplyParent=reply.dataset.reply;activeReplyName=reply.dataset.replyName||'comment';document.getElementById('replyingLabel').textContent='Replying to '+activeReplyName;document.getElementById('replyingNote').classList.add('show');document.getElementById('commentInput').placeholder='Write a reply…';document.getElementById('commentInput').focus();return;}
     const cm=e.target.closest('[data-comments]');if(cm){activeCommentShort=cm.dataset.comments;if(demoCard){renderDemoComments(activeCommentShort);}else{await loadComments();}open('commentsModal');return;}
    const follow=e.target.closest('[data-follow]');if(follow){if(!currentUser){location.href='login.html?next=shorts.html';return;}const id=follow.dataset.follow;if(id===currentUser.id)return;const exists=follow.dataset.following==='true';follow.disabled=true;const res=exists?await client.from('user_follows').delete().eq('follower_id',currentUser.id).eq('following_id',id):await client.from('user_follows').insert({follower_id:currentUser.id,following_id:id});follow.disabled=false;if(res.error){alert('Could not '+(exists?'unfollow':'follow')+' this creator: '+res.error.message);return;}follow.dataset.following=String(!exists);follow.textContent=exists?'＋':'✓';follow.nextElementSibling.textContent=exists?'Follow':'Following';return;}
    const share=e.target.closest('[data-share]');if(share){const id=share.dataset.share,url=location.origin+location.pathname+(demoCard?'?demo='+encodeURIComponent(id):'?short='+encodeURIComponent(id));try{if(navigator.share){await navigator.share({title:'GoMazee Sizzlers',text:'Check out this food find on GoMazee!',url});}else{await copyShareUrl(url);alert('Link copied!');}}catch(err){if(err.name!=='AbortError')alert('Could not share this post: '+err.message);}if(!demoCard&&currentUser){const {error}=await client.from('short_shares').insert({short_id:id,user_id:currentUser.id});if(error&&error.code!=='23505')console.warn(error);}if(demoCard){const count=share.nextElementSibling;count.textContent='Shared '+(Number(count.dataset.count||0)+1);count.dataset.count=String(Number(count.dataset.count||0)+1);}return;}
@@ -174,18 +175,20 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  function renderDemoComments(id){const list=demoComments[id]||[];const box=document.getElementById('commentList');box.innerHTML=list.map(x=>'<div class="comment-row"><strong>You</strong><div>'+esc(x)+'</div></div>').join('')||'<p class="muted">Demo comments are local to this preview. Be the first to comment!</p>';}
  async function copyShareUrl(url){if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);return;}const field=document.createElement('textarea');field.value=url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw new Error('Clipboard access is unavailable on this device.');}
  async function loadComments(){
-   const {data,error}=await client.from('short_comments').select('id,user_id,comment,created_at').eq('short_id',activeCommentShort).order('created_at',{ascending:true}).limit(100);
-   const box=document.getElementById('commentList');if(error){box.textContent='Could not load comments.';return;}
-   const ids=[...new Set((data||[]).map(x=>x.user_id))];const {data:ps}=ids.length?await client.from('user_profiles').select('user_id,display_name').in('user_id',ids):{data:[]};const map=Object.fromEntries((ps||[]).map(p=>[p.user_id,p.display_name]));
-   box.innerHTML=(data||[]).map(c=>'<div class="comment-row"><strong>'+esc(map[c.user_id]||'Food explorer')+'</strong><div>'+esc(c.comment)+'</div></div>').join('')||'<p class="muted">No comments yet. Start the conversation.</p>';
+   const {data,error}=await client.from('short_comments').select('id,user_id,comment,created_at,parent_comment_id').eq('short_id',activeCommentShort).order('created_at',{ascending:true}).limit(200);
+   const box=document.getElementById('commentList');if(error){box.textContent='Could not load comments: '+error.message;return;}
+   const rows=data||[],ids=[...new Set(rows.map(x=>x.user_id))];const {data:ps}=ids.length?await client.from('user_profiles').select('user_id,display_name').in('user_id',ids):{data:[]};const map=Object.fromEntries((ps||[]).map(p=>[p.user_id,p.display_name]));
+   const replies={};rows.filter(x=>x.parent_comment_id).forEach(x=>(replies[x.parent_comment_id]??=[]).push(x));
+   const renderOne=x=>'<div class="comment-row"><strong>'+esc(map[x.user_id]||'Food explorer')+'</strong><div>'+esc(x.comment)+'</div>'+(currentUser?'<button class="reply-action" data-reply="'+x.id+'" data-reply-name="'+esc(map[x.user_id]||'Food explorer')+'">↳ Reply</button>':'')+'</div>';
+   box.innerHTML=rows.filter(x=>!x.parent_comment_id).map(x=>renderOne(x)+(replies[x.id]?.length?'<div class="comment-replies">'+replies[x.id].map(renderOne).join('')+'</div>':'')).join('')||'<p class="muted">No comments yet. Start the conversation.</p>';
  }
  document.getElementById('commentForm').addEventListener('submit',async e=>{
    e.preventDefault();
    const input=document.getElementById('commentInput'),comment=input.value.trim();if(!comment)return;
    if(activeCommentShort&&activeCommentShort.startsWith('demo-')){demoComments[activeCommentShort]=demoComments[activeCommentShort]||[];demoComments[activeCommentShort].push(comment);input.value='';renderDemoComments(activeCommentShort);const card=feed.querySelector('[data-short="'+activeCommentShort+'"]');const btn=card?.querySelector('[data-comments]');if(btn?.nextElementSibling)btn.nextElementSibling.textContent=String(Number(btn.nextElementSibling.textContent||0)+1);return;}
    if(!currentUser){location.href='login.html?next=shorts.html';return;}
-   const {error}=await client.from('short_comments').insert({short_id:activeCommentShort,user_id:currentUser.id,comment});
-   if(error){alert('Could not post comment: '+error.message);return;}input.value='';await loadComments();loadFeed();
+   const {error}=await client.from('short_comments').insert({short_id:activeCommentShort,user_id:currentUser.id,comment,parent_comment_id:activeReplyParent||null});
+   if(error){alert('Could not post comment: '+error.message);return;}input.value='';activeReplyParent=null;activeReplyName='';document.getElementById('replyingNote').classList.remove('show');input.placeholder='Add a helpful comment…';await loadComments();loadFeed();
  });
  document.getElementById('submitShort').addEventListener('click',async()=>{
    const status=document.getElementById('uploadStatus'),caption=document.getElementById('caption').value.trim(),spot=document.getElementById('spotSelect').value,video=document.getElementById('videoFile').files[0],imageFile=document.getElementById('imageFile').files[0],btn=document.getElementById('submitShort');
