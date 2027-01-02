@@ -72,17 +72,28 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  let playbackObserver=null;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const modalAnimations=new WeakMap();
+ const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const open=id=>{
    const modal=document.getElementById(id),sheet=modal?.querySelector('.sheet');
    if(!modal)return;
    const previous=modalAnimations.get(modal);if(previous)previous.forEach(a=>a.cancel());
    modal.classList.add('open');
    document.body.style.overflow='hidden';
-   if(!sheet||!sheet.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   if(!sheet||typeof sheet.animate!=='function'||reducedMotion())return;
    requestAnimationFrame(()=>{
      if(!modal.classList.contains('open'))return;
-     const backdrop=modal.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
-     const panel=sheet.animate([{transform:'translate3d(0,100%,0)'},{transform:'translate3d(0,0,0)'}],{duration:420,easing:'cubic-bezier(.22,.8,.25,1)',fill:'both'});
+     const backdrop=modal.animate(
+       [{opacity:0},{opacity:1}],
+       {duration:280,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'}
+     );
+     const panel=sheet.animate(
+       [
+         {transform:'translate3d(0,105%,0) scale(.985)',opacity:.92},
+         {transform:'translate3d(0,-1.5%,0) scale(1)',opacity:1,offset:.82},
+         {transform:'translate3d(0,0,0) scale(1)',opacity:1}
+       ],
+       {duration:520,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}
+     );
      modalAnimations.set(modal,[backdrop,panel]);
    });
  };
@@ -90,15 +101,22 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
    const modal=document.getElementById(id);if(!modal)return;
    const sheet=modal.querySelector('.sheet'),previous=modalAnimations.get(modal);
    if(previous)previous.forEach(a=>a.cancel());
-   if(!sheet||!sheet.animate||!modal.classList.contains('open')||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(!sheet||typeof sheet.animate!=='function'||!modal.classList.contains('open')||reducedMotion()){
      modal.classList.remove('open');
+     modalAnimations.delete(modal);
      if(!document.querySelector('.modal.open'))document.body.style.overflow='';
      return;
    }
-   const backdrop=modal.animate([{opacity:1},{opacity:0}],{duration:190,easing:'ease-in'});
+   const backdrop=modal.animate(
+     [{opacity:1},{opacity:0}],
+     {duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'both'}
+   );
    const panel=sheet.animate(
-     [{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(0,105%,0)',opacity:.98}],
-     {duration:230,easing:'cubic-bezier(.4,0,1,1)',fill:'both'}
+     [
+       {transform:'translate3d(0,0,0) scale(1)',opacity:1},
+       {transform:'translate3d(0,100%,0) scale(.99)',opacity:.98}
+     ],
+     {duration:280,easing:'cubic-bezier(.4,0,1,1)',fill:'both'}
    );
    modalAnimations.set(modal,[backdrop,panel]);
    panel.onfinish=()=>{
