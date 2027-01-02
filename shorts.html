@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GoMazee Shorts — Food Stories</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#17120f;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:30;background:rgba(23,18,15,.94);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #ffffff16}
+.shorts-head a{color:#fff;text-decoration:none;font-weight:900;font-size:20px}.upload-open{background:#f36b2c;color:#fff;border:0;border-radius:999px;padding:10px 15px;font-weight:850}
+.feed{height:calc(100dvh - 144px);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+.short-card{height:calc(100dvh - 144px);min-height:480px;position:relative;scroll-snap-align:start;background:#28211c;display:grid;place-items:center;overflow:hidden}
+.short-card video{width:100%;height:100%;object-fit:contain;background:#100d0b}
+.short-shade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.short-meta{position:absolute;left:16px;right:84px;bottom:24px;z-index:2;text-shadow:0 2px 12px #000}
+.short-meta .creator{font-weight:900;font-size:14px}.short-meta .caption{font-size:14px;line-height:1.4;margin-top:7px}.short-meta .spot{display:inline-block;margin-top:9px;padding:7px 10px;border-radius:999px;background:#ffffff20;border:1px solid #ffffff40;font-size:11px;font-weight:800;color:white;text-decoration:none}
+.short-actions{position:absolute;right:12px;bottom:30px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px}
+.action-btn{border:0;background:#ffffff20;color:white;width:48px;height:48px;border-radius:50%;font-size:22px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.action-btn.active{background:#f36b2c}.action-count{font-size:11px;font-weight:850;margin-top:-14px;text-shadow:0 1px 5px #000}
+.empty{min-height:60vh;display:grid;place-items:center;text-align:center;padding:28px;color:#fff}
+.empty-inner{max-width:330px}.empty h2{font-size:25px;font-weight:950}.empty p{color:#c9bdb4;font-size:14px;line-height:1.6;margin:10px 0 18px}
+.modal{position:fixed;inset:0;background:#000b;z-index:80;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.open{display:flex}
+.sheet{width:min(540px,100%);max-height:88dvh;overflow:auto;background:#fff;color:#241b16;border-radius:24px 24px 18px 18px;padding:20px}
+.sheet h2{font-size:20px;font-weight:950}.field{width:100%;border:1px solid #e7ddd4;border-radius:12px;padding:12px;margin-top:7px;background:#fff;color:#241b16;font-size:14px}
+.primary{width:100%;padding:13px;border-radius:13px;background:#ef6b2e;color:#fff;font-weight:900;border:0;margin-top:14px}.secondary{border:1px solid #e7ddd4;border-radius:12px;padding:10px 14px;background:#fff;color:#51443b;font-weight:800}
+.comment-list{max-height:42vh;overflow:auto}.comment-row{padding:11px 0;border-bottom:1px solid #f0e9e3;font-size:13px}.muted{color:#897d73;font-size:12px}
+@media(min-width:700px){.feed{width:min(460px,100%);margin:auto;height:calc(100dvh - 144px)}.short-card{height:calc(100dvh - 144px)}}
+</style>
+</head>
+<body>
+<header class="shorts-head"><a href="index.html">GoMazee <span style="color:#f36b2c">Shorts</span></a><button class="upload-open" id="openUpload">＋ Upload</button></header>
+<main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
+<div class="modal" id="uploadModal" role="dialog" aria-modal="true"><section class="sheet">
+<div class="flex items-center justify-between mb-4"><h2>Share a food Short 🎥</h2><button class="secondary" data-close="uploadModal">✕</button></div>
+<p class="muted">Upload a vertical food video (MP4, WebM or MOV, up to 100 MB). Shorts appear after review.</p>
+<label class="block text-xs font-bold mt-4">VIDEO</label><input id="videoFile" class="field" type="file" accept="video/mp4,video/webm,video/quicktime">
+<label class="block text-xs font-bold mt-3">CAPTION</label><textarea id="caption" class="field" rows="3" maxlength="500" placeholder="What makes this food worth trying?"></textarea>
+<label class="block text-xs font-bold mt-3">LINK A FOOD SPOT (OPTIONAL)</label><select id="spotSelect" class="field"><option value="">Choose a GoMazee spot</option></select>
+<button class="primary" id="submitShort">Submit Short for review</button><p id="uploadStatus" class="muted mt-3"></p>
+</section></div>
+<div class="modal" id="commentsModal" role="dialog" aria-modal="true"><section class="sheet">
+<div class="flex items-center justify-between mb-3"><h2>Comments</h2><button class="secondary" data-close="commentsModal">✕</button></div>
+<div id="commentList" class="comment-list"></div>
+<form id="commentForm" class="flex gap-2 mt-4"><input id="commentInput" class="field mt-0" maxlength="500" placeholder="Add a helpful comment…" required><button class="upload-open">Send</button></form>
+</section></div>
+<script>
+(() => {
+ const client=window.supabaseClient;
+ const feed=document.getElementById('feed');
+ let currentUser=null, activeCommentShort=null, shorts=[];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const open=id=>document.getElementById(id).classList.add('open');
+ const close=id=>document.getElementById(id).classList.remove('open');
+ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+ document.getElementById('openUpload').addEventListener('click',async()=>{
+   if(!currentUser){location.href='login.html?next=shorts.html';return;}
+   open('uploadModal');await loadSpots();
+ });
+ async function loadSpots(){
+   const sel=document.getElementById('spotSelect');if(sel.dataset.loaded)return;
+   const {data}=await client.from('spots').select('id,spot_name,area').eq('is_approved',true).order('spot_name').limit(500);
+   (data||[]).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.spot_name+(s.area?' · '+s.area:'');sel.appendChild(o)});
+   sel.dataset.loaded='1';
+ }
+ async function loadFeed(){
+   const {data,error}=await client.from('shorts').select('id,user_id,spot_id,caption,video_url,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
+   if(error){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Could not load Shorts</h2><p>'+esc(error.message)+'</p></div></div>';return;}
+   shorts=data||[];
+   if(!shorts.length){feed.innerHTML='<div class="empty"><div class="empty-inner"><div style="font-size:54px">🍜</div><h2>Your food feed starts here.</h2><p>Be the first to share a street-food find, a hidden gem or your favourite bite.</p><button class="upload-open" id="emptyUpload">＋ Upload the first Short</button></div></div>';document.getElementById('emptyUpload').onclick=()=>document.getElementById('openUpload').click();return;}
+   const ids=[...new Set(shorts.map(s=>s.user_id))], spotIds=[...new Set(shorts.map(s=>s.spot_id).filter(Boolean))], shortIds=shorts.map(s=>s.id);
+   const [profiles,spots,likes,comments,following]=await Promise.all([
+     client.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id',ids),
+     spotIds.length?client.from('spots').select('id,spot_name,area').in('id',spotIds):Promise.resolve({data:[]}),
+     currentUser?client.from('short_likes').select('short_id').eq('user_id',currentUser.id).in('short_id',shortIds):Promise.resolve({data:[]}),
+     client.from('short_comments').select('short_id').in('short_id',shortIds),
+     currentUser?client.from('user_follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',ids):Promise.resolve({data:[]})
+   ]);
+   const pm=Object.fromEntries((profiles.data||[]).map(x=>[x.user_id,x])), sm=Object.fromEntries((spots.data||[]).map(x=>[x.id,x]));
+   const liked=new Set((likes.data||[]).map(x=>x.short_id)), counts={};(comments.data||[]).forEach(x=>counts[x.short_id]=(counts[x.short_id]||0)+1);
+   const follows=new Set((following.data||[]).map(x=>x.following_id));
+   feed.innerHTML=shorts.map(s=>{
+     const p=pm[s.user_id]||{},spot=sm[s.spot_id],name=p.display_name||'Food explorer';
+     return '<article class="short-card" data-short="'+s.id+'"><video src="'+esc(s.video_url)+'" playsinline muted loop preload="metadata"></video><div class="short-shade"></div><div class="short-meta"><div class="creator">'+esc(name)+'</div><div class="caption">'+esc(s.caption)+'</div>'+(spot?'<a class="spot" href="spot.html?id='+encodeURIComponent(spot.id)+'">📍 '+esc(spot.spot_name)+(spot.area?' · '+esc(spot.area):'')+'</a>':'')+'</div><div class="short-actions"><button class="action-btn '+(liked.has(s.id)?'active':'')+'" data-like="'+s.id+'" aria-label="Like">♥</button><span class="action-count">'+(liked.has(s.id)?'Liked':'Like')+'</span><button class="action-btn" data-comments="'+s.id+'" aria-label="Comments">💬</button><span class="action-count">'+(counts[s.id]||0)+'</span><button class="action-btn" data-follow="'+s.user_id+'" '+(s.user_id===currentUser?.id?'disabled':'')+' aria-label="Follow creator">'+(follows.has(s.user_id)?'✓':'＋')+'</button><span class="action-count">'+(follows.has(s.user_id)?'Following':'Follow')+'</span><button class="action-btn" data-report="'+s.id+'" aria-label="Report">⚑</button><span class="action-count">Report</span><span class="action-count">▶ '+(s.views_count||0)+' views</span></div></article>';
+   }).join('');
+   setupPlayback();recordViews();
+ }
+ function setupPlayback(){
+   const cards=[...feed.querySelectorAll('.short-card')];
+   if(!('IntersectionObserver' in window)){cards.forEach(c=>c.querySelector('video').play().catch(()=>{}));return;}
+   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+     const v=entry.target.querySelector('video');
+     if(entry.isIntersecting&&entry.intersectionRatio>.65){v.play().catch(()=>{});entry.target.dataset.seen='1';}
+     else v.pause();
+   }),{root:feed,threshold:[.2,.65,.9]});
+   cards.forEach(c=>observer.observe(c));
+ }
+ async function recordViews(){
+   if(!currentUser)return;
+   for(const c of feed.querySelectorAll('.short-card'))if(!c.dataset.viewRecorded){
+     c.dataset.viewRecorded='1';
+     await client.from('short_views').insert({short_id:c.dataset.short,user_id:currentUser.id}).then(({error})=>{if(error&&error.code!=='23505')console.warn(error)});
+   }
+ }
+ feed.addEventListener('click',async e=>{
+   const like=e.target.closest('[data-like]');if(like){if(!currentUser){location.href='login.html';return;}const id=like.dataset.like,already=like.classList.contains('active');const res=already?await client.from('short_likes').delete().eq('short_id',id).eq('user_id',currentUser.id):await client.from('short_likes').insert({short_id:id,user_id:currentUser.id});if(!res.error){like.classList.toggle('active',!already);like.nextElementSibling.textContent=already?'Like':'Liked';}return;}
+   const cm=e.target.closest('[data-comments]');if(cm){activeCommentShort=cm.dataset.comments;await loadComments();open('commentsModal');return;}
+   const follow=e.target.closest('[data-follow]');if(follow){if(!currentUser){location.href='login.html';return;}const id=follow.dataset.follow;if(id===currentUser.id)return;const exists=follow.textContent.trim()==='✓';const res=exists?await client.from('user_follows').delete().eq('follower_id',currentUser.id).eq('following_id',id):await client.from('user_follows').insert({follower_id:currentUser.id,following_id:id});if(!res.error){follow.textContent=exists?'＋':'✓';follow.nextElementSibling.textContent=exists?'Follow':'Following';}return;}
+   const report=e.target.closest('[data-report]');if(report){if(!currentUser){location.href='login.html';return;}const reason=prompt('Why are you reporting this Short? (spam, unsafe, unrelated, other)');if(reason&&reason.trim().length>=3){const {error}=await client.from('short_reports').insert({short_id:report.dataset.report,reporter_id:currentUser.id,reason:reason.trim().slice(0,300)});alert(error?(error.code==='23505'?'You already reported this Short.':error.message):'Report submitted. Thank you.');}}
+ });
+ async function loadComments(){
+   const {data,error}=await client.from('short_comments').select('id,user_id,comment,created_at').eq('short_id',activeCommentShort).order('created_at',{ascending:true}).limit(100);
+   const box=document.getElementById('commentList');if(error){box.textContent='Could not load comments.';return;}
+   const ids=[...new Set((data||[]).map(x=>x.user_id))];const {data:ps}=ids.length?await client.from('user_profiles').select('user_id,display_name').in('user_id',ids):{data:[]};const map=Object.fromEntries((ps||[]).map(p=>[p.user_id,p.display_name]));
+   box.innerHTML=(data||[]).map(c=>'<div class="comment-row"><strong>'+esc(map[c.user_id]||'Food explorer')+'</strong><div>'+esc(c.comment)+'</div></div>').join('')||'<p class="muted">No comments yet. Start the conversation.</p>';
+ }
+ document.getElementById('commentForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(!currentUser){location.href='login.html';return;}
+   const input=document.getElementById('commentInput'),comment=input.value.trim();if(!comment)return;
+   const {error}=await client.from('short_comments').insert({short_id:activeCommentShort,user_id:currentUser.id,comment});
+   if(error){alert(error.message);return;}input.value='';await loadComments();loadFeed();
+ });
+ document.getElementById('submitShort').addEventListener('click',async()=>{
+   const status=document.getElementById('uploadStatus'),file=document.getElementById('videoFile').files[0],caption=document.getElementById('caption').value.trim(),spot=document.getElementById('spotSelect').value;
+   if(!currentUser){location.href='login.html';return;}if(!file){status.textContent='Choose a video first.';return;}
+   if(!['video/mp4','video/webm','video/quicktime'].includes(file.type)){status.textContent='Use an MP4, WebM or MOV video.';return;}
+   if(file.size>100*1024*1024){status.textContent='Video must be 100 MB or smaller.';return;}
+   const btn=document.getElementById('submitShort');btn.disabled=true;btn.textContent='Uploading…';
+   try{
+     const ext=file.name.split('.').pop().toLowerCase(),path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+     const {error:upErr}=await client.storage.from('gomazee-shorts').upload(path,file,{contentType:file.type,upsert:false});
+     if(upErr)throw upErr;
+     const {data:{publicUrl}}=client.storage.from('gomazee-shorts').getPublicUrl(path);
+     const {error:dbErr}=await client.from('shorts').insert({user_id:currentUser.id,spot_id:spot||null,caption,video_url:publicUrl,status:'pending'});
+     if(dbErr){await client.storage.from('gomazee-shorts').remove([path]);throw dbErr;}
+     status.textContent='Submitted! Your Short is waiting for review.';btn.textContent='Submitted ✓';document.getElementById('videoFile').value='';document.getElementById('caption').value='';
+   }catch(err){status.textContent=err.message||'Upload failed. Please try again.';btn.disabled=false;btn.textContent='Submit Short for review';}
+ });
+ async function init(){
+   const {data}=await client.auth.getUser();currentUser=data.user||null;await loadFeed();
+ }
+ init().catch(err=>{feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Shorts could not start</h2><p>'+esc(err.message)+'</p></div></div>'});
+})();
+</script>
+<script src="top-nav.js"></script><script src="bottom-nav.js"></script>
+</body></html>
