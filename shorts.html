@@ -8,7 +8,7 @@
 <script src="config.js"></script>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#17120f;color:#fff;font-family:system-ui,-apple-system,sans-serif}
-body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;border-radius:999px;padding:10px 15px;font-weight:850}.sizzler-upload-fab{position:fixed;top:14px;right:14px;z-index:40;box-shadow:0 6px 22px #0006}
+body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;border-radius:999px;padding:10px 15px;font-weight:850}.sizzler-create{position:fixed;right:20px;bottom:104px;z-index:55;width:58px;height:58px;border:0;border-radius:50%;background:#f36b2c;color:#fff;font-size:34px;line-height:1;box-shadow:0 8px 28px #0008;display:grid;place-items:center;transition:transform .22s ease,background .22s ease}.sizzler-create[aria-expanded=true]{transform:rotate(45deg);background:#d9531d}.create-menu{position:fixed;right:20px;bottom:174px;z-index:54;display:grid;gap:10px;opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:opacity .2s ease,transform .2s ease}.create-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}.create-option{border:1px solid #ffffff28;background:#2b211b;color:#fff;border-radius:999px;padding:11px 16px;font-weight:850;box-shadow:0 5px 18px #0007;display:flex;align-items:center;gap:10px}.create-option span:first-child{font-size:19px}.post-image{width:100%;height:100%;object-fit:contain;background:#100d0b}.post-text-card{width:100%;height:100%;display:grid;place-items:center;padding:34px;background:linear-gradient(145deg,#55311f,#211713)}.post-text-card p{max-width:520px;font-size:clamp(22px,5vw,34px);font-weight:850;line-height:1.35;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
 .feed{height:calc(100dvh - 82px);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
 .short-card{height:calc(100dvh - 82px);min-height:480px;position:relative;scroll-snap-align:start;background:#28211c;display:grid;place-items:center;overflow:hidden}
 .short-card video{width:100%;height:100%;object-fit:contain;background:#100d0b}
@@ -29,15 +29,16 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 </style>
 </head>
 <body>
-<button class="upload-open sizzler-upload-fab" id="openUpload">＋ Upload</button>
+<div class="create-menu" id="createMenu" aria-hidden="true"><button class="create-option" data-create="video"><span>🎥</span> Video</button><button class="create-option" data-create="image"><span>🖼️</span> Image</button><button class="create-option" data-create="text"><span>✍️</span> Text</button></div><button class="sizzler-create" id="openCreate" aria-label="Create a post" aria-expanded="false">＋</button>
 <main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
 <div class="modal" id="uploadModal" role="dialog" aria-modal="true"><section class="sheet">
-<div class="flex items-center justify-between mb-4"><h2>Share a Sizzler 🎥</h2><button class="secondary" data-close="uploadModal">✕</button></div>
-<p class="muted">Upload a vertical food video (MP4, WebM or MOV, up to 100 MB). Sizzlers appear after review.</p>
-<label class="block text-xs font-bold mt-4">VIDEO</label><input id="videoFile" class="field" type="file" accept="video/mp4,video/webm,video/quicktime">
-<label class="block text-xs font-bold mt-3">CAPTION</label><textarea id="caption" class="field" rows="3" maxlength="500" placeholder="What makes this food worth trying?"></textarea>
+<div class="flex items-center justify-between mb-4"><h2 id="createTitle">Create a Sizzler</h2><button class="secondary" data-close="uploadModal">✕</button></div>
+<p class="muted" id="createHint">Share a food moment with the GoMazee community. Posts appear after review.</p>
+<div id="videoFields"><label class="block text-xs font-bold mt-4">VIDEO · MP4, WEBM OR MOV · UP TO 100 MB</label><input id="videoFile" class="field" type="file" accept="video/mp4,video/webm,video/quicktime"></div>
+<div id="imageFields" hidden><label class="block text-xs font-bold mt-4">IMAGE · JPG, PNG, WEBP OR GIF · UP TO 10 MB</label><input id="imageFile" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>
+<div id="captionFields"><label class="block text-xs font-bold mt-3" id="captionLabel">CAPTION</label><textarea id="caption" class="field" rows="3" maxlength="500" placeholder="What makes this food worth trying?"></textarea></div>
 <label class="block text-xs font-bold mt-3">LINK A FOOD SPOT (OPTIONAL)</label><select id="spotSelect" class="field"><option value="">Choose a GoMazee spot</option></select>
-<button class="primary" id="submitShort">Submit Short for review</button><p id="uploadStatus" class="muted mt-3"></p>
+<button class="primary" id="submitShort">Submit for review</button><p id="uploadStatus" class="muted mt-3"></p>
 </section></div>
 <div class="modal" id="commentsModal" role="dialog" aria-modal="true"><section class="sheet">
 <div class="flex items-center justify-between mb-3"><h2>Comments</h2><button class="secondary" data-close="commentsModal">✕</button></div>
@@ -54,10 +55,20 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  const close=id=>document.getElementById(id).classList.remove('open');
  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
- document.getElementById('openUpload').addEventListener('click',async()=>{
+ let selectedPostType='video';
+ const createMenu=document.getElementById('createMenu'),createButton=document.getElementById('openCreate');
+ function toggleCreateMenu(force){const show=typeof force==='boolean'?force:!createMenu.classList.contains('open');createMenu.classList.toggle('open',show);createMenu.setAttribute('aria-hidden',String(!show));createButton.setAttribute('aria-expanded',String(show));}
+ createButton.addEventListener('click',()=>toggleCreateMenu());
+ document.addEventListener('click',e=>{if(!e.target.closest('#createMenu')&&!e.target.closest('#openCreate'))toggleCreateMenu(false)});
+ document.querySelectorAll('[data-create]').forEach(b=>b.addEventListener('click',async()=>{
    if(!currentUser){location.href='login.html?next=shorts.html';return;}
-   open('uploadModal');await loadSpots();
- });
+   selectedPostType=b.dataset.create;toggleCreateMenu(false);open('uploadModal');await loadSpots();
+   const labels={video:['Share a video','Upload a vertical food video (MP4, WebM or MOV, up to 100 MB).','Video caption'],image:['Share a food photo','Upload a food photo (JPG, PNG, WebP or GIF, up to 10 MB).','Photo caption'],text:['Write a food post','Share a recommendation, review or food story in text.','Your post']};
+   document.getElementById('createTitle').textContent=labels[selectedPostType][0];document.getElementById('createHint').textContent=labels[selectedPostType][1];document.getElementById('captionLabel').textContent=labels[selectedPostType][2].toUpperCase();
+   document.getElementById('videoFields').hidden=selectedPostType!=='video';document.getElementById('imageFields').hidden=selectedPostType!=='image';document.getElementById('captionFields').hidden=selectedPostType==='image' ? false : false;
+   document.getElementById('caption').placeholder=selectedPostType==='text'?'Write your food story or recommendation…':'Add a caption…';document.getElementById('caption').rows=selectedPostType==='text'?6:3;
+   document.getElementById('submitShort').textContent=selectedPostType==='text'?'Publish text post':'Submit for review';document.getElementById('uploadStatus').textContent='';document.getElementById('submitShort').disabled=false;
+ }));
  async function loadSpots(){
    const sel=document.getElementById('spotSelect');if(sel.dataset.loaded)return;
    const {data}=await client.from('spots').select('id,spot_name,area').eq('is_approved',true).order('spot_name').limit(500);
@@ -65,10 +76,10 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
    sel.dataset.loaded='1';
  }
  async function loadFeed(){
-   const {data,error}=await client.from('shorts').select('id,user_id,spot_id,caption,video_url,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
+   const {data,error}=await client.from('shorts').select('id,user_id,spot_id,caption,video_url,image_url,post_type,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
    if(error){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Could not load Sizzlers</h2><p>'+esc(error.message)+'</p></div></div>';return;}
    shorts=data||[];
-   if(!shorts.length){feed.innerHTML='<div class="empty"><div class="empty-inner"><div style="font-size:54px">🍜</div><h2>Your Sizzlers feed starts here.</h2><p>Be the first to share a street-food find, a hidden gem or your favourite bite.</p><button class="upload-open" id="emptyUpload">＋ Upload the first Sizzler</button></div></div>';document.getElementById('emptyUpload').onclick=()=>document.getElementById('openUpload').click();return;}
+   if(!shorts.length){feed.innerHTML='<div class="empty"><div class="empty-inner"><div style="font-size:54px">🍜</div><h2>Your Sizzlers feed starts here.</h2><p>Be the first to share a street-food find, a hidden gem or your favourite bite.</p><p class="muted">Tap the ＋ button to share the first video, photo or food story.</p></div></div>';return;}
    const ids=[...new Set(shorts.map(s=>s.user_id))], spotIds=[...new Set(shorts.map(s=>s.spot_id).filter(Boolean))], shortIds=shorts.map(s=>s.id);
    const [profiles,spots,likes,comments,shares,following]=await Promise.all([
      client.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id',ids),
@@ -83,17 +94,18 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
    const follows=new Set((following.data||[]).map(x=>x.following_id));
    feed.innerHTML=shorts.map(s=>{
      const p=pm[s.user_id]||{},spot=sm[s.spot_id],name=p.display_name||'Food explorer';
-     return '<article class="short-card" data-short="'+s.id+'"><video src="'+esc(s.video_url)+'" playsinline muted loop preload="metadata"></video><div class="short-shade"></div><div class="short-meta"><div class="creator">'+esc(name)+'</div><div class="caption">'+esc(s.caption)+'</div>'+(spot?'<a class="spot" href="spot.html?id='+encodeURIComponent(spot.id)+'">📍 '+esc(spot.spot_name)+(spot.area?' · '+esc(spot.area):'')+'</a>':'')+'</div><div class="short-actions"><button class="action-btn '+(liked.has(s.id)?'active':'')+'" data-like="'+s.id+'" aria-label="Like">♥</button><span class="action-count">'+(likeCounts[s.id]||0)+'</span><button class="action-btn" data-comments="'+s.id+'" aria-label="Comments">💬</button><span class="action-count">'+(counts[s.id]||0)+'</span><button class="action-btn" data-follow="'+s.user_id+'" '+(s.user_id===currentUser?.id?'disabled':'')+' aria-label="Follow creator">'+(follows.has(s.user_id)?'✓':'＋')+'</button><span class="action-count">'+(follows.has(s.user_id)?'Following':'Follow')+'</span><button class="action-btn" data-share="'+s.id+'" aria-label="Share">↗</button><span class="action-count">'+(shareCounts[s.id]||0)+' shares</span><button class="action-btn" data-report="'+s.id+'" aria-label="Report">⚑</button><span class="action-count">Report</span><span class="action-count">▶ '+(s.views_count||0)+' views</span></div></article>';
+     const media=s.post_type==='image'?'<img class="post-image" src="'+esc(s.image_url)+'" alt="Food post by '+esc(name)+'" loading="lazy">':s.post_type==='text'?'<div class="post-text-card"><p>'+esc(s.caption)+'</p></div>':'<video src="'+esc(s.video_url)+'" playsinline muted loop preload="metadata"></video>';
+     return '<article class="short-card" data-short="'+s.id+'">'+media+'<div class="short-shade"></div><div class="short-meta"><div class="creator">'+esc(name)+'</div>'+(s.post_type==='text'?'':'<div class="caption">'+esc(s.caption)+'</div>')+(spot?'<a class="spot" href="spot.html?id='+encodeURIComponent(spot.id)+'">📍 '+esc(spot.spot_name)+(spot.area?' · '+esc(spot.area):'')+'</a>':'')+'</div><div class="short-actions"><button class="action-btn '+(liked.has(s.id)?'active':'')+'" data-like="'+s.id+'" aria-label="Like">♥</button><span class="action-count">'+(likeCounts[s.id]||0)+'</span><button class="action-btn" data-comments="'+s.id+'" aria-label="Comments">💬</button><span class="action-count">'+(counts[s.id]||0)+'</span><button class="action-btn" data-follow="'+s.user_id+'" '+(s.user_id===currentUser?.id?'disabled':'')+' aria-label="Follow creator">'+(follows.has(s.user_id)?'✓':'＋')+'</button><span class="action-count">'+(follows.has(s.user_id)?'Following':'Follow')+'</span><button class="action-btn" data-share="'+s.id+'" aria-label="Share">↗</button><span class="action-count">'+(shareCounts[s.id]||0)+' shares</span><button class="action-btn" data-report="'+s.id+'" aria-label="Report">⚑</button><span class="action-count">Report</span><span class="action-count">▶ '+(s.views_count||0)+' views</span></div></article>';
    }).join('');
    setupPlayback();
  }
  function setupPlayback(){
    const cards=[...feed.querySelectorAll('.short-card')];
-   if(!('IntersectionObserver' in window)){cards.forEach(c=>{c.querySelector('video').play().catch(()=>{});recordView(c.dataset.short,c)});return;}
+   if(!('IntersectionObserver' in window)){cards.forEach(c=>{const v=c.querySelector('video');if(v)v.play().catch(()=>{});recordView(c.dataset.short,c)});return;}
    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
      const v=entry.target.querySelector('video');
-     if(entry.isIntersecting&&entry.intersectionRatio>.65){v.play().catch(()=>{});entry.target.dataset.seen='1';recordView(entry.target.dataset.short,entry.target);}
-     else v.pause();
+     if(entry.isIntersecting&&entry.intersectionRatio>.65){if(v)v.play().catch(()=>{});entry.target.dataset.seen='1';recordView(entry.target.dataset.short,entry.target);}
+     else if(v)v.pause();
    }),{root:feed,threshold:[.2,.65,.9]});
    cards.forEach(c=>observer.observe(c));
  }
@@ -123,20 +135,29 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
    if(error){alert(error.message);return;}input.value='';await loadComments();loadFeed();
  });
  document.getElementById('submitShort').addEventListener('click',async()=>{
-   const status=document.getElementById('uploadStatus'),file=document.getElementById('videoFile').files[0],caption=document.getElementById('caption').value.trim(),spot=document.getElementById('spotSelect').value;
-   if(!currentUser){location.href='login.html';return;}if(!file){status.textContent='Choose a video first.';return;}
-   if(!['video/mp4','video/webm','video/quicktime'].includes(file.type)){status.textContent='Use an MP4, WebM or MOV video.';return;}
-   if(file.size>100*1024*1024){status.textContent='Video must be 100 MB or smaller.';return;}
-   const btn=document.getElementById('submitShort');btn.disabled=true;btn.textContent='Uploading…';
+   const status=document.getElementById('uploadStatus'),caption=document.getElementById('caption').value.trim(),spot=document.getElementById('spotSelect').value,video=document.getElementById('videoFile').files[0],imageFile=document.getElementById('imageFile').files[0],btn=document.getElementById('submitShort');
+   if(!currentUser){location.href='login.html';return;}
+   if(selectedPostType==='text'&&!caption){status.textContent='Write something before publishing.';return;}
+   if(selectedPostType==='video'&&!video){status.textContent='Choose a video first.';return;}
+   if(selectedPostType==='image'&&!imageFile){status.textContent='Choose an image first.';return;}
+   if(selectedPostType==='video'&&!['video/mp4','video/webm','video/quicktime'].includes(video.type)){status.textContent='Use an MP4, WebM or MOV video.';return;}
+   if(selectedPostType==='video'&&video.size>100*1024*1024){status.textContent='Video must be 100 MB or smaller.';return;}
+   if(selectedPostType==='image'&&!['image/jpeg','image/png','image/webp','image/gif'].includes(imageFile.type)){status.textContent='Use a JPG, PNG, WebP or GIF image.';return;}
+   if(selectedPostType==='image'&&imageFile.size>10*1024*1024){status.textContent='Image must be 10 MB or smaller.';return;}
+   btn.disabled=true;btn.textContent='Submitting…';let mediaUrl=null,storagePath=null;
    try{
-     const ext=file.name.split('.').pop().toLowerCase(),path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
-     const {error:upErr}=await client.storage.from('gomazee-shorts').upload(path,file,{contentType:file.type,upsert:false});
-     if(upErr)throw upErr;
-     const {data:{publicUrl}}=client.storage.from('gomazee-shorts').getPublicUrl(path);
-     const {error:dbErr}=await client.from('shorts').insert({user_id:currentUser.id,spot_id:spot||null,caption,video_url:publicUrl,status:'pending'});
-     if(dbErr){await client.storage.from('gomazee-shorts').remove([path]);throw dbErr;}
-     status.textContent='Submitted! Your Short is waiting for review.';btn.textContent='Submitted ✓';document.getElementById('videoFile').value='';document.getElementById('caption').value='';
-   }catch(err){status.textContent=err.message||'Upload failed. Please try again.';btn.disabled=false;btn.textContent='Submit Short for review';}
+     if(selectedPostType!=='text'){
+       const file=selectedPostType==='video'?video:imageFile,ext=file.name.split('.').pop().toLowerCase(),bucket=selectedPostType==='video'?'gomazee-shorts':'gomazee-post-images';
+       storagePath=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+       const {error:upErr}=await client.storage.from(bucket).upload(storagePath,file,{contentType:file.type,upsert:false});if(upErr)throw upErr;
+       mediaUrl=client.storage.from(bucket).getPublicUrl(storagePath).data.publicUrl;
+     }
+     const payload={user_id:currentUser.id,spot_id:spot||null,caption,post_type:selectedPostType,video_url:selectedPostType==='video'?mediaUrl:null,image_url:selectedPostType==='image'?mediaUrl:null,status:'pending'};
+     const {error:dbErr}=await client.from('shorts').insert(payload);
+     if(dbErr){if(storagePath)await client.storage.from(selectedPostType==='video'?'gomazee-shorts':'gomazee-post-images').remove([storagePath]);throw dbErr;}
+     status.textContent='Submitted! Your post is waiting for review.';btn.textContent='Submitted ✓';
+     document.getElementById('videoFile').value='';document.getElementById('imageFile').value='';document.getElementById('caption').value='';
+   }catch(err){status.textContent=err.message||'Could not submit. Please try again.';btn.disabled=false;btn.textContent='Try again';}
  });
  async function init(){
    const {data}=await client.auth.getUser();currentUser=data.user||null;await loadFeed();
