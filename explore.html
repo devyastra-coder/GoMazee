@@ -542,15 +542,45 @@
       document.getElementById('locationOptionsView').classList.remove('hidden');
       document.getElementById('manualLocationView').classList.add('hidden');
     }
+    const MANUAL_LOCATION_CITIES = {
+      "Chhattisgarh": ["Bhilai", "Raipur", "Kondagaon"],
+      "Uttar Pradesh": ["Varanasi", "Prayagraj", "Jaunpur"],
+      "Bihar": ["Gopalganj"],
+      "Maharashtra": ["Pune"],
+      "Karnataka": ["Bengaluru"]
+    };
     function showManualLocationView(){
       document.getElementById('locationOptionsView').classList.add('hidden');
       document.getElementById('manualLocationView').classList.remove('hidden');
-      setTimeout(()=>document.getElementById('manualCityInput')?.focus(),80);
+      document.getElementById('manualStateSelect').value='';
+      document.getElementById('manualCitySection').classList.add('hidden');
+      document.getElementById('manualCitySelect').innerHTML='<option value="">Select a city</option>';
+      document.getElementById('manualLocationSubmit').disabled=true;
+      setTimeout(()=>document.getElementById('manualStateSelect')?.focus(),80);
+    }
+    function populateManualCities(){
+      const state=document.getElementById('manualStateSelect').value;
+      const citySelect=document.getElementById('manualCitySelect');
+      const citySection=document.getElementById('manualCitySection');
+      const submit=document.getElementById('manualLocationSubmit');
+      citySelect.innerHTML='<option value="">Select a city</option>';
+      (MANUAL_LOCATION_CITIES[state]||[]).forEach(city=>{
+        const option=document.createElement('option');
+        option.value=city;option.textContent=city;citySelect.appendChild(option);
+      });
+      citySection.classList.toggle('hidden',!state);
+      submit.disabled=true;
+      citySelect.onchange=()=>{submit.disabled=!citySelect.value;};
     }
     function chooseNearbyLocation(){closeLocationChoice();enableNearby();}
     function applyManualLocation(){
-      const city=document.getElementById('manualCityInput').value.trim();
-      if(!city){document.getElementById('manualCityInput').focus();return;}
+      const state=document.getElementById('manualStateSelect').value;
+      const city=document.getElementById('manualCitySelect').value;
+      if(!state||!(MANUAL_LOCATION_CITIES[state]||[]).includes(city)){
+        if(!state)document.getElementById('manualStateSelect').focus();
+        else document.getElementById('manualCitySelect').focus();
+        return;
+      }
       nearbyOnly=false;uLat=null;uLng=null;activeArea=city;activeLandmark='All';
       localStorage.setItem('gomazee_city',activeArea);
       document.getElementById('locText').textContent='📍 '+activeArea+' ▾';
@@ -718,11 +748,25 @@
           <button type="button" onclick="closeLocationChoice()" aria-label="Close" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 font-bold">✕</button>
         </div>
         <div class="text-3xl mb-2">🏙️</div>
-        <h2 class="text-xl font-black text-stone-900">Enter your city</h2>
-        <p class="text-sm text-stone-500 mt-1 mb-4">We'll show food spots listed in that city.</p>
+        <h2 class="text-xl font-black text-stone-900">Select your location</h2>
+        <p class="text-sm text-stone-500 mt-1 mb-4">Choose a state first, then select a city.</p>
         <form onsubmit="event.preventDefault();applyManualLocation()" class="space-y-3">
-          <input id="manualCityInput" type="text" autocomplete="address-level2" placeholder="e.g. Bhilai or Varanasi" class="w-full rounded-2xl border border-stone-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-400" />
-          <button type="submit" class="w-full rounded-2xl bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 text-sm font-extrabold">Explore this city</button>
+          <label for="manualStateSelect" class="block text-xs font-extrabold text-stone-600">STATE</label>
+          <select id="manualStateSelect" onchange="populateManualCities()" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-400">
+            <option value="">Select a state</option>
+            <option value="Chhattisgarh">Chhattisgarh</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Karnataka">Karnataka</option>
+          </select>
+          <div id="manualCitySection" class="hidden space-y-2">
+            <label for="manualCitySelect" class="block text-xs font-extrabold text-stone-600">CITY</label>
+            <select id="manualCitySelect" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-400">
+              <option value="">Select a city</option>
+            </select>
+          </div>
+          <button id="manualLocationSubmit" type="submit" disabled class="w-full rounded-2xl bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white px-4 py-3 text-sm font-extrabold">Explore this city</button>
         </form>
       </div>
     </div>
