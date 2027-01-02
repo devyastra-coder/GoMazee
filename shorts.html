@@ -77,6 +77,7 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
      spotIds.length?client.from('spots').select('id,spot_name,area').in('id',spotIds):Promise.resolve({data:[]}),
      currentUser?client.from('short_likes').select('short_id,user_id').in('short_id',shortIds):Promise.resolve({data:[]}),
      client.from('short_comments').select('short_id').in('short_id',shortIds),
+     client.from('short_shares').select('short_id,user_id').in('short_id',shortIds),
      currentUser?client.from('user_follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',ids):Promise.resolve({data:[]})
    ]);
    const pm=Object.fromEntries((profiles.data||[]).map(x=>[x.user_id,x])), sm=Object.fromEntries((spots.data||[]).map(x=>[x.id,x]));
@@ -105,7 +106,7 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
    if(error&&error.code!=='23505')console.warn('Could not record Short view:',error);
  }
  feed.addEventListener('click',async e=>{
-   const like=e.target.closest('[data-like]');if(like){if(!currentUser){location.href='login.html';return;}const id=like.dataset.like,already=like.classList.contains('active');const res=already?await client.from('short_likes').delete().eq('short_id',id).eq('user_id',currentUser.id):await client.from('short_likes').insert({short_id:id,user_id:currentUser.id});if(!res.error){like.classList.toggle('active',!already);like.nextElementSibling.textContent=already?'Like':'Liked';}return;}
+   const like=e.target.closest('[data-like]');if(like){if(!currentUser){location.href='login.html';return;}const id=like.dataset.like,already=like.classList.contains('active');const res=already?await client.from('short_likes').delete().eq('short_id',id).eq('user_id',currentUser.id):await client.from('short_likes').insert({short_id:id,user_id:currentUser.id});if(!res.error){like.classList.toggle('active',!already);const count=Number(like.nextElementSibling.textContent||0);like.nextElementSibling.textContent=String(Math.max(0,count+(already?-1:1)));}return;}
    const cm=e.target.closest('[data-comments]');if(cm){activeCommentShort=cm.dataset.comments;await loadComments();open('commentsModal');return;}
    const follow=e.target.closest('[data-follow]');if(follow){if(!currentUser){location.href='login.html';return;}const id=follow.dataset.follow;if(id===currentUser.id)return;const exists=follow.textContent.trim()==='✓';const res=exists?await client.from('user_follows').delete().eq('follower_id',currentUser.id).eq('following_id',id):await client.from('user_follows').insert({follower_id:currentUser.id,following_id:id});if(!res.error){follow.textContent=exists?'＋':'✓';follow.nextElementSibling.textContent=exists?'Follow':'Following';}return;}
    const share=e.target.closest('[data-share]');if(share){const id=share.dataset.share,url=location.origin+location.pathname+'?short='+encodeURIComponent(id);try{if(navigator.share)await navigator.share({title:'GoMazee Short',text:'Check out this food find on GoMazee!',url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert('Short link copied!');}}catch(err){if(err.name!=='AbortError')console.warn(err);}if(currentUser){const {error}=await client.from('short_shares').insert({short_id:id,user_id:currentUser.id});if(error&&error.code!=='23505')console.warn(error);}return;}
