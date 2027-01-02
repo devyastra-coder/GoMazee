@@ -66,6 +66,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  const feed=document.getElementById('feed');
  let currentUser=null, activeCommentShort=null, activeReplyParent=null, activeReplyName='', shorts=[], activeFeed='all';
   const targetShort=new URLSearchParams(location.search).get('short');
+  const savedOnly=new URLSearchParams(location.search).get('saved')==='1';
  const demoComments={};
  let playbackObserver=null;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
