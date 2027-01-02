@@ -56,6 +56,16 @@
         </div>
       </section>
 
+      <section class="gm-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div><p class="text-[11px] font-black uppercase tracking-wider text-orange-700">Mazee Points</p><div class="mt-1 flex items-baseline gap-2"><strong id="mazePoints" class="text-3xl font-black">50</strong><span class="text-xs font-bold text-stone-500">MP</span></div></div>
+          <div class="text-right"><div id="mazeLevel" class="text-sm font-black text-stone-900">Food Newbie</div><div id="mazeNext" class="text-[11px] text-stone-500">Next: Street Food Explorer</div></div>
+        </div>
+        <div class="h-2.5 overflow-hidden rounded-full bg-orange-100"><div id="mazeProgress" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400" style="width:0%"></div></div>
+        <div class="flex items-center justify-between text-[10px] text-stone-500"><span id="mazeProgressText">Progress to next level</span><a href="leaderboard.html" class="font-extrabold text-orange-700">Leaderboard ↗</a></div>
+        <div id="mazeBadges" class="flex flex-wrap gap-2"></div>
+      </section>
+
       <section class="space-y-3">
         <div class="flex items-center justify-between">
           <div><h2 class="text-lg font-black">My contributions</h2><p class="text-xs text-stone-500">Spots you’ve shared with the community</p></div>
@@ -108,6 +118,32 @@
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const getSavedIds = () => { try { return JSON.parse(localStorage.getItem('gomazee_saved') || '[]'); } catch { return []; } };
 
+    const LEVELS = [
+      {name:'Food Newbie',min:0},{name:'Street Food Explorer',min:150},{name:'Foodie',min:400},
+      {name:'Food Hunter',min:900},{name:'Food Connoisseur',min:1800},{name:'Food Influencer',min:3500},
+      {name:'Local Legend',min:7000},{name:'GoMazee Elite',min:15000}
+    ];
+    function renderMazeeProgress(points, badges) {
+      const current = [...LEVELS].reverse().find(level => points >= level.min) || LEVELS[0];
+      const next = LEVELS.find(level => points < level.min);
+      $('mazePoints').textContent = points.toLocaleString('en-IN');
+      $('mazeLevel').textContent = current.name;
+      $('mazeNext').textContent = next ? 'Next: ' + next.name : 'Maximum level reached 👑';
+      const progress = next ? Math.max(0,Math.min(100,((points-current.min)/(next.min-current.min))*100)) : 100;
+      $('mazeProgress').style.width = progress + '%';
+      $('mazeProgressText').textContent = next ? (points-current.min).toLocaleString('en-IN') + ' / ' + (next.min-current.min).toLocaleString('en-IN') + ' points to next level' : 'You reached GoMazee Elite!';
+      $('mazeBadges').innerHTML = badges.length ? badges.map(b => '<span title="'+esc(b.description)+'" class="rounded-full border border-orange-100 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-800">'+esc(b.icon)+' '+esc(b.name)+'</span>').join('') : '<span class="text-[11px] text-stone-400">Your badges will appear here.</span>';
+    }
+
+    async function loadMazeeRewards(user) {
+      const { data: profile, error } = await supabaseClient.from('user_profiles').select('points,display_name').eq('user_id',user.id).maybeSingle();
+      if (error) throw error;
+      const { data: earned, error: badgeError } = await supabaseClient.from('user_badges').select('badge_id,badge_definitions(name,description,icon)').eq('user_id',user.id);
+      if (badgeError) throw badgeError;
+      const badges = (earned || []).map(row => row.badge_definitions).filter(Boolean);
+      renderMazeeProgress(profile?.points || 0, badges);
+    }
+
     function spotCard(spot, pending) {
       const photo = String(spot.image_url || '').split(',')[0].trim();
       return `<article class="gm-card overflow-hidden">
@@ -140,6 +176,7 @@
         $('profileEmail').textContent = user.email || '';
         $('avatar').textContent = name.trim().charAt(0).toUpperCase() || 'G';
         $('joinedDate').textContent = 'Member since ' + new Date(user.created_at).toLocaleDateString(undefined, {month:'long', year:'numeric'});
+        await loadMazeeRewards(user);
 
         const { data, error: spotsError } = await supabaseClient.from('spots').select('*').eq('owner_email', user.email).order('created_at', {ascending:false});
         if (spotsError) throw spotsError;
