@@ -25,7 +25,7 @@
       </nav>
       <div class="gm-top-actions">
         <a class="gm-login" href="login.html">Log in</a>
-        <a class="gm-add" href="add.html">＋ Add a spot</a>
+        ${page === 'shorts.html' ? '<button class="gm-add" id="openUpload" type="button">＋ Upload</button>' : '<a class="gm-add" href="add.html">＋ Add a spot</a>'}
       </div>
       <button class="gm-menu" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
     </div>
