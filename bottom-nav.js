@@ -99,4 +99,63 @@
     nav.appendChild(a);
   });
   document.body.appendChild(nav);
+
+  // Small site-wide feedback when the signed-in user earns Mazee Points.
+  (async () => {
+    const db = window.supabaseClient;
+    if (!db || !db.auth) return;
+    const toastStyle = document.createElement('style');
+    toastStyle.textContent = `
+      .gm-xp-toast{position:fixed;z-index:10020;left:50%;bottom:calc(91px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 28px));display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid #fed7aa;border-radius:17px;background:rgba(255,255,255,.97);box-shadow:0 12px 36px rgba(68,36,16,.2);backdrop-filter:blur(14px);font-family:system-ui,sans-serif;color:#292524;opacity:0;pointer-events:none;transform:translate(-50%,14px) scale(.97);transition:opacity .28s ease,transform .34s cubic-bezier(.2,.8,.2,1)}
+      .gm-xp-toast.gm-xp-visible{opacity:1;transform:translate(-50%,0) scale(1)}
+      .gm-xp-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:13px;background:#fff1d6;font-size:20px}
+      .gm-xp-copy{min-width:0;flex:1}.gm-xp-title{font-size:13px;font-weight:900;line-height:1.2}.gm-xp-description{margin-top:3px;font-size:11px;color:#78716c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .gm-xp-value{font-size:17px;font-weight:950;color:#c2410c;white-space:nowrap;font-variant-numeric:tabular-nums}
+      @media(prefers-reduced-motion:reduce){.gm-xp-toast{transition:none}}
+    `;
+    document.head.appendChild(toastStyle);
+    let toast = null, toastTimer = null, lastSeenId = null, polling = false;
+    function showXpToast(row) {
+      if (Number(row.points) <= 0) return;
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'gm-xp-toast';
+        toast.setAttribute('role','status');
+        toast.setAttribute('aria-live','polite');
+        toast.innerHTML = '<span class="gm-xp-icon" aria-hidden="true">✨</span><span class="gm-xp-copy"><span class="gm-xp-title">Mazee Points received!</span><span class="gm-xp-description"></span></span><span class="gm-xp-value"></span>';
+        document.body.appendChild(toast);
+      }
+      toast.querySelector('.gm-xp-description').textContent = row.description || 'Your GoMazee activity earned you points.';
+      toast.querySelector('.gm-xp-value').textContent = '+' + Number(row.points).toLocaleString('en-IN') + ' XP';
+      toast.classList.remove('gm-xp-visible');
+      requestAnimationFrame(() => requestAnimationFrame(() => toast && toast.classList.add('gm-xp-visible')));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast && toast.classList.remove('gm-xp-visible'), 4300);
+    }
+    try {
+      const {data:{user},error:userError} = await db.auth.getUser();
+      if (userError || !user) return;
+      const {data:latest,error:latestError} = await db.from('point_transactions').select('id')
+        .eq('user_id',user.id).order('id',{ascending:false}).limit(1).maybeSingle();
+      if (latestError) return;
+      lastSeenId = latest?.id == null ? '0' : String(latest.id);
+      const checkForXp = async () => {
+        if (polling || document.visibilityState === 'hidden') return;
+        polling = true;
+        try {
+          const {data:rows,error} = await db.from('point_transactions')
+            .select('id,points,action,description').eq('user_id',user.id)
+            .gt('id',lastSeenId).order('id',{ascending:true}).limit(20);
+          if (!error && rows?.length) {
+            lastSeenId = String(rows[rows.length-1].id);
+            rows.forEach(showXpToast);
+          }
+        } finally { polling = false; }
+      };
+      const xpPoll = setInterval(checkForXp,6500);
+      window.addEventListener('beforeunload',() => { clearInterval(xpPoll); clearTimeout(toastTimer); });
+    } catch (error) {
+      console.warn('GoMazee XP toast unavailable:',error);
+    }
+  })();
 })();
