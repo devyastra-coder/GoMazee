@@ -23,6 +23,38 @@
     @media(prefers-reduced-motion:reduce){.gm-bottom-nav,.gm-bottom-nav a{animation:none;transition:none;}}
   `;
   document.head.appendChild(style);
+
+  // Site-wide motion layer: subtle entrance, scroll reveals and tactile interactions.
+  const motion = document.createElement('style');
+  motion.textContent = `
+    html{scroll-behavior:smooth}
+    body{animation:gmPageEnter .42s cubic-bezier(.2,.7,.2,1) both}
+    @keyframes gmPageEnter{from{opacity:.72}to{opacity:1}}
+    :where(button,.button,a[role="button"],input[type="submit"],.gm-add,.gm-login){transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .22s ease,border-color .22s ease,color .22s ease}
+    :where(button,.button,a[role="button"],input[type="submit"],.gm-add,.gm-login):active{transform:translateY(1px) scale(.975)}
+    :where(.card,.spot-card,.category-card,.creator-card,.notice,.profile-card,.feature-card){transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}
+    @media(hover:hover){:where(.card,.spot-card,.category-card,.creator-card,.profile-card,.feature-card):hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(41,37,36,.10)}}
+    :where(img,video){transition:filter .25s ease}
+    .gm-reveal{opacity:1;transform:none}
+    .gm-motion-ready .gm-reveal{transition:opacity .55s ease,transform .6s cubic-bezier(.2,.75,.25,1)}
+    .gm-motion-ready .gm-reveal:not(.gm-in-view){opacity:0;transform:translateY(18px)}
+    .gm-motion-ready .gm-reveal.gm-in-view{opacity:1;transform:translateY(0)}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.gm-motion-ready .gm-reveal,.gm-motion-ready .gm-reveal:not(.gm-in-view){opacity:1;transform:none}}
+  `;
+  document.head.appendChild(motion);
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+    const revealTargets = document.querySelectorAll('main > section, main > article, section > .card, section > article, .spot-card, .category-card, .creator-card, .feature-card, .profile-card');
+    revealTargets.forEach(el=>el.classList.add('gm-reveal'));
+    if(revealTargets.length){
+      document.body.classList.add('gm-motion-ready');
+      const revealObserver=new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){entry.target.classList.add('gm-in-view');revealObserver.unobserve(entry.target);}
+        });
+      },{threshold:.08,rootMargin:'0px 0px -28px 0px'});
+      revealTargets.forEach(el=>revealObserver.observe(el));
+    }
+  }
   const icons = {
     home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
