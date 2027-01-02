@@ -14,7 +14,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 .short-card video{width:100%;height:100%;object-fit:cover;background:#100d0b}
 .short-shade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
 .short-meta{position:absolute;left:16px;right:84px;bottom:24px;z-index:2;text-shadow:0 2px 12px #000}
-.short-meta .creator{font-weight:900;font-size:14px}.short-meta .caption{font-size:14px;line-height:1.4;margin-top:7px}.short-meta .spot{display:inline-block;margin-top:9px;padding:7px 10px;border-radius:999px;background:#ffffff20;border:1px solid #ffffff40;font-size:11px;font-weight:800;color:white;text-decoration:none}
+.short-meta .creator{font-weight:900;font-size:14px}.creator-link{color:#fff;text-decoration:none;border-bottom:1px solid #ffffff70}.feed-switch{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:4px;border-radius:999px;background:#17120fbb;border:1px solid #ffffff30;backdrop-filter:blur(12px)}.feed-switch button{border:0;border-radius:999px;padding:8px 15px;background:transparent;color:#fff;font-size:12px;font-weight:850}.feed-switch button[aria-pressed=true]{background:#f36b2c}.short-meta .caption{font-size:14px;line-height:1.4;margin-top:7px}.short-meta .spot{display:inline-block;margin-top:9px;padding:7px 10px;border-radius:999px;background:#ffffff20;border:1px solid #ffffff40;font-size:11px;font-weight:800;color:white;text-decoration:none}
 .short-actions{position:absolute;right:12px;bottom:30px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px}
 .action-btn{border:0;background:#ffffff20;color:white;width:48px;height:48px;border-radius:50%;font-size:22px;display:grid;place-items:center;backdrop-filter:blur(8px)}
 .action-btn.active{background:#f36b2c}.action-count{font-size:11px;font-weight:850;margin-top:-14px;text-shadow:0 1px 5px #000}
@@ -30,7 +30,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 </head>
 <body>
 <div class="create-menu" id="createMenu" aria-hidden="true"><button class="create-option" data-create="video"><span>🎥</span> Video</button><button class="create-option" data-create="image"><span>🖼️</span> Image</button><button class="create-option" data-create="text"><span>✍️</span> Text</button></div><button class="sizzler-create" id="openCreate" aria-label="Create a post" aria-expanded="false">＋</button>
-<main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
+<div class="feed-switch" aria-label="Sizzlers feed"><button id="allFeedBtn" aria-pressed="true">For You</button><button id="followingFeedBtn" aria-pressed="false">Following</button></div><main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
 <div class="modal" id="uploadModal" role="dialog" aria-modal="true"><section class="sheet">
 <div class="flex items-center justify-between mb-4"><h2 id="createTitle">Create a Sizzler</h2><button class="secondary" data-close="uploadModal">✕</button></div>
 <p class="muted" id="createHint">Share a food moment with the GoMazee community. Posts appear after review.</p>
@@ -49,7 +49,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 (() => {
  const client=window.supabaseClient;
  const feed=document.getElementById('feed');
- let currentUser=null, activeCommentShort=null, shorts=[];
+ let currentUser=null, activeCommentShort=null, shorts=[], activeFeed='all';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const open=id=>document.getElementById(id).classList.add('open');
  const close=id=>document.getElementById(id).classList.remove('open');
@@ -57,6 +57,9 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
  let selectedPostType='video';
  const createMenu=document.getElementById('createMenu'),createButton=document.getElementById('openCreate');
+ const allFeedBtn=document.getElementById('allFeedBtn'),followingFeedBtn=document.getElementById('followingFeedBtn');
+ function setFeed(mode){activeFeed=mode;allFeedBtn.setAttribute('aria-pressed',String(mode==='all'));followingFeedBtn.setAttribute('aria-pressed',String(mode==='following'));feed.scrollTop=0;loadFeed().catch(err=>console.warn(err));}
+ allFeedBtn.addEventListener('click',()=>setFeed('all'));followingFeedBtn.addEventListener('click',()=>setFeed('following'));
  function toggleCreateMenu(force){const show=typeof force==='boolean'?force:!createMenu.classList.contains('open');createMenu.classList.toggle('open',show);createMenu.setAttribute('aria-hidden',String(!show));createButton.setAttribute('aria-expanded',String(show));}
  createButton.addEventListener('click',()=>toggleCreateMenu());
  document.addEventListener('click',e=>{if(!e.target.closest('#createMenu')&&!e.target.closest('#openCreate'))toggleCreateMenu(false)});
@@ -76,7 +79,16 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
    sel.dataset.loaded='1';
  }
  async function loadFeed(){
-   const {data,error}=await client.from('shorts').select('id,user_id,spot_id,caption,video_url,image_url,post_type,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
+   let feedQuery=client.from('shorts').select('id,user_id,spot_id,caption,video_url,image_url,post_type,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
+   if(activeFeed==='following'){
+     if(!currentUser){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Sign in to see Following</h2><p>Follow food creators and their posts will appear here.</p><a class="spot" href="login.html?next=shorts.html">Log in</a></div></div>';return;}
+     const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',currentUser.id);
+     if(followError)throw followError;
+     const ids=(followRows||[]).map(x=>x.following_id);
+     if(!ids.length){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Your Following feed is empty</h2><p>Follow creators from Sizzlers to see their food stories here.</p></div></div>';return;}
+     feedQuery=feedQuery.in('user_id',ids);
+   }
+   const {data,error}=await feedQuery;
    if(error){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Could not load Sizzlers</h2><p>'+esc(error.message)+'</p></div></div>';return;}
    shorts=data||[];
    if(!shorts.length){
