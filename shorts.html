@@ -49,7 +49,8 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 (() => {
  const client=window.supabaseClient;
  const feed=document.getElementById('feed');
- let currentUser=null, activeCommentShort=null, shorts=[], activeFeed='all';\n const demoLikes=new Set(),demoComments={};
+ let currentUser=null, activeCommentShort=null, shorts=[], activeFeed='all';
+ const demoComments={};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const open=id=>document.getElementById(id).classList.add('open');
  const close=id=>document.getElementById(id).classList.remove('open');
