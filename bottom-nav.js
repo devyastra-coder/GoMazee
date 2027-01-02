@@ -42,6 +42,32 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.gm-motion-ready .gm-reveal,.gm-motion-ready .gm-reveal:not(.gm-in-view){opacity:1;transform:none}}
   `;
   document.head.appendChild(motion);
+
+  const interactionMotion = document.createElement('style');
+  interactionMotion.textContent = `
+    /* Dialogs and bottom sheets: animate both the backdrop and the panel. */
+    .modal,#moodLocationModal,[role="dialog"]{transition:opacity .26s ease,display .26s allow-discrete;transition-behavior:allow-discrete}
+    .modal:not(.open),#moodLocationModal:not(.is-open){opacity:0}
+    .modal.open,#moodLocationModal.is-open{opacity:1}
+    .modal .sheet{opacity:0;transform:translate3d(0,28px,0) scale(.985);transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .28s ease}
+    .modal.open .sheet{opacity:1;transform:translate3d(0,0,0) scale(1)}
+    #moodLocationModal .mood-dialog{opacity:0;transform:translate3d(0,14px,0) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .24s ease}
+    #moodLocationModal.is-open .mood-dialog{opacity:1;transform:translate3d(0,0,0) scale(1)}
+    /* Profile accordions and shared dropdown panels. */
+    .profile-dropdown-content{transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+    .profile-dropdown[open] .profile-dropdown-content{animation:gmPanelIn .28s cubic-bezier(.2,.8,.2,1) both}
+    .dropdown-chevron{transition:transform .25s ease}
+    .profile-dropdown[open] .dropdown-chevron{transform:rotate(180deg)}
+    .gm-mobile-links{transform-origin:top;transition:opacity .22s ease,transform .25s ease}
+    @keyframes gmPanelIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    /* Menus, popovers and expandable controls. */
+    [aria-expanded="true"] .dropdown-chevron{transform:rotate(180deg)}
+    .notification-bell,.feed-switch,.sizzler-create{transition:transform .24s cubic-bezier(.2,.8,.2,1),background-color .24s ease,box-shadow .24s ease}
+    .notification-bell:active,.sizzler-create:active{transform:scale(.94)}
+    @starting-style{.modal.open{opacity:0}.modal.open .sheet{opacity:0;transform:translate3d(0,28px,0) scale(.985)}#moodLocationModal.is-open{opacity:0}#moodLocationModal.is-open .mood-dialog{opacity:0;transform:translate3d(0,14px,0) scale(.97)}}
+    @media(prefers-reduced-motion:reduce){.modal,#moodLocationModal,.modal .sheet,#moodLocationModal .mood-dialog,.profile-dropdown-content,.gm-mobile-links{transition:none!important;animation:none!important;transform:none!important}}
+  `;
+  document.head.appendChild(interactionMotion);
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
     const revealTargets = document.querySelectorAll('main > section, main > article, section > .card, section > article, .spot-card, .category-card, .creator-card, .feature-card, .profile-card');
     revealTargets.forEach(el=>el.classList.add('gm-reveal'));
