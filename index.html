@@ -144,25 +144,7 @@
         }
       } catch (error) { console.warn('Could not check the current session.', error); }
     });
-    const menuToggle = document.getElementById('menuToggle');
-    menuToggle.addEventListener('click', () => {
-      const open = menuToggle.getAttribute('aria-expanded') === 'true';
-      menuToggle.setAttribute('aria-expanded', String(!open));
-      const nav = document.querySelector('.navlinks');
-      nav.style.display = open ? '' : 'flex';
-      nav.style.position = open ? '' : 'absolute';
-      nav.style.top = open ? '' : '62px';
-      nav.style.left = open ? '' : '16px';
-      nav.style.right = open ? '' : '16px';
-      nav.style.padding = open ? '' : '18px';
-      nav.style.background = open ? '' : '#fff';
-      nav.style.border = open ? '' : '1px solid #f0e7dd';
-      nav.style.borderRadius = open ? '' : '16px';
-      nav.style.boxShadow = open ? '' : '0 12px 30px #211b1618';
-      nav.style.zIndex = open ? '' : '100';
-      nav.style.flexDirection = 'column';
-      nav.style.alignItems = 'flex-start';
-    });
+
   </script>
   <script src="top-nav.js"></script>
 <script src="bottom-nav.js"></script>
