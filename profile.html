@@ -68,6 +68,27 @@
 
       <section class="space-y-3">
         <div class="flex items-center justify-between">
+          <div><h2 class="text-lg font-black">Achievements & badges</h2><p class="text-xs text-stone-500">Your earned rewards and what's left to unlock</p></div>
+          <span class="text-2xl">🏅</span>
+        </div>
+        <div id="achievementGrid" class="grid grid-cols-2 gap-3">
+          <div class="gm-card p-4 text-center text-xs text-stone-400">Loading achievements…</div>
+        </div>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div><h2 class="text-lg font-black">Leaderboard</h2><p class="text-xs text-stone-500">Top GoMazee food explorers</p></div>
+          <span class="text-2xl">🏆</span>
+        </div>
+        <div id="profileLeaderboard" class="space-y-2">
+          <div class="gm-card p-4 text-center text-xs text-stone-400">Loading leaderboard…</div>
+        </div>
+        <a href="leaderboard.html" class="block rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-center text-xs font-extrabold text-orange-800">View full leaderboard →</a>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
           <div><h2 class="text-lg font-black">My contributions</h2><p class="text-xs text-stone-500">Spots you’ve shared with the community</p></div>
           <span class="text-xl">📍</span>
         </div>
@@ -138,10 +159,44 @@
     async function loadMazeeRewards(user) {
       const { data: profile, error } = await supabaseClient.from('user_profiles').select('points,display_name').eq('user_id',user.id).maybeSingle();
       if (error) throw error;
-      const { data: earned, error: badgeError } = await supabaseClient.from('user_badges').select('badge_id,badge_definitions(name,description,icon)').eq('user_id',user.id);
+      const { data: earned, error: badgeError } = await supabaseClient.from('user_badges').select('badge_id,badge_definitions(name,description,icon,points_required)').eq('user_id',user.id);
       if (badgeError) throw badgeError;
       const badges = (earned || []).map(row => row.badge_definitions).filter(Boolean);
       renderMazeeProgress(profile?.points || 0, badges);
+      await loadAchievements(user, earned || []);
+      await loadProfileLeaderboard(user.id);
+    }
+
+    async function loadAchievements(user, earnedRows) {
+      const { data: catalog, error } = await supabaseClient.from('badge_definitions').select('id,name,description,icon,points_required').order('points_required',{ascending:true});
+      if (error) throw error;
+      const earnedIds = new Set(earnedRows.map(row => row.badge_id));
+      $('achievementGrid').innerHTML = (catalog || []).map(b => {
+        const unlocked = earnedIds.has(b.id);
+        return '<article class="gm-card p-4 '+(unlocked ? 'border-orange-200 bg-orange-50/50' : 'opacity-65')+'">'+
+          '<div class="flex items-start justify-between gap-2"><span class="text-3xl">'+esc(b.icon)+'</span><span class="text-[9px] font-black uppercase '+(unlocked ? 'text-orange-700' : 'text-stone-400')+'">'+(unlocked ? 'Unlocked ✓' : 'Locked')+'</span></div>'+
+          '<h3 class="mt-3 text-xs font-extrabold">'+esc(b.name)+'</h3>'+
+          '<p class="mt-1 min-h-8 text-[10px] leading-relaxed text-stone-500">'+esc(b.description)+'</p>'+
+          '<p class="mt-2 text-[10px] font-black text-orange-700">'+Number(b.points_required||0).toLocaleString('en-IN')+' MP</p>'+
+        '</article>';
+      }).join('') || '<div class="gm-card col-span-2 p-5 text-center text-xs text-stone-500">Achievement badges are coming soon.</div>';
+    }
+
+    async function loadProfileLeaderboard(currentUserId) {
+      const { data, error } = await supabaseClient.from('user_profiles').select('user_id,display_name,points').order('points',{ascending:false}).limit(5);
+      if (error) throw error;
+      const users = data || [];
+      $('profileLeaderboard').innerHTML = users.length ? users.map((u,i) => {
+        const medals = ['🥇','🥈','🥉'];
+        const level = [...LEVELS].reverse().find(item => Number(u.points||0) >= item.min)?.name || LEVELS[0].name;
+        const mine = u.user_id === currentUserId;
+        return '<article class="gm-card flex items-center gap-3 p-3 '+(mine ? 'border-orange-300 bg-orange-50/60' : '')+'">'+
+          '<span class="w-7 text-center text-sm font-black">'+(medals[i] || '#'+(i+1))+'</span>'+
+          '<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-sm font-black text-orange-800">'+esc((u.display_name||'F').trim().charAt(0).toUpperCase())+'</span>'+
+          '<span class="min-w-0 flex-1"><strong class="block truncate text-xs">'+esc(u.display_name||'Food explorer')+(mine ? ' (You)' : '')+'</strong><span class="block truncate text-[10px] text-stone-500">'+esc(level)+'</span></span>'+
+          '<strong class="text-xs text-orange-700">'+Number(u.points||0).toLocaleString('en-IN')+' MP</strong>'+
+        '</article>';
+      }).join('') : '<div class="gm-card p-5 text-center text-xs text-stone-500">Be the first to earn Mazee Points!</div>';
     }
 
     function spotCard(spot, pending) {
