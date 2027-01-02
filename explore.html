@@ -394,6 +394,11 @@
       const requestedQuery = params.get('q');
       if (requestedCategory) { activeCat = requestedCategory; document.getElementById('activeFilterLabel').textContent = '🍽️ ' + activeCat; }
       if (requestedQuery) document.getElementById('searchInput').value = requestedQuery;
+      const nearbyLat = params.get('lat'), nearbyLng = params.get('lng');
+      if (params.get('nearby') === '1' && nearbyLat !== null && nearbyLng !== null && Number.isFinite(Number(nearbyLat)) && Number.isFinite(Number(nearbyLng))) {
+        nearbyOnly = true; uLat = Number(nearbyLat); uLng = Number(nearbyLng); activeArea = 'All'; activeLandmark = 'All';
+        document.getElementById('locText').textContent = '📍 Nearby stalls';
+      }
       const res = await supabaseClient.from('spots').select('*').order('created_at', { ascending: false });
       document.getElementById('skeletonLoader').classList.add('hidden');
 
