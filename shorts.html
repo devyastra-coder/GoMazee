@@ -133,6 +133,14 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  async function loadFeed(){
    let feedQuery=client.from('shorts').select('id,user_id,spot_id,caption,video_url,image_url,post_type,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
    if(targetShort)feedQuery=feedQuery.eq('id',targetShort);
+   if(savedOnly){
+     if(!currentUser){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Log in to see saved Sizzlers</h2><p>Your saved food stories are waiting for you.</p><a class="spot" href="login.html?next=shorts.html%3Fsaved%3D1">Log in</a></div></div>';return;}
+     const {data:savedRows,error:savedError}=await client.from('short_saves').select('short_id').eq('user_id',currentUser.id);
+     if(savedError)throw savedError;
+     const savedIds=(savedRows||[]).map(row=>row.short_id);
+     if(!savedIds.length){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>No saved Sizzlers yet</h2><p>Tap the bookmark on any Sizzler to keep it here.</p><a class="spot" href="shorts.html">Explore Sizzlers</a></div></div>';return;}
+     feedQuery=feedQuery.in('id',savedIds);
+   }
    if(activeFeed==='following'){
      if(!currentUser){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Sign in to see Following</h2><p>Follow food creators and their posts will appear here.</p><a class="spot" href="login.html?next=shorts.html">Log in</a></div></div>';return;}
      const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',currentUser.id);
