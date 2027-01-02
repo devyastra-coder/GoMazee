@@ -57,8 +57,7 @@
     header.querySelector('.gm-topbar-inner').appendChild(pageTitle);
   }
 
-  // Reflect the actual Supabase session in the shared header on every page.
-  // Auth state changes also cover login/logout without requiring a page refresh.
+  // Wait for config.js on pages that load Supabase dynamically.
   const loginLink = header.querySelector('.gm-login');
   const mobileProfileLink = header.querySelector('.gm-mobile-links a[href="profile.html"]');
   const syncAuthNavigation = (session) => {
@@ -73,14 +72,17 @@
       mobileProfileLink.href = signedIn ? 'profile.html' : 'login.html';
     }
   };
-
-  if (window.supabaseClient && window.supabaseClient.auth) {
-    window.supabaseClient.auth.getSession().then(({ data, error }) => {
+  const connectAuthNavigation = () => {
+    const client = window.supabaseClient;
+    if (!client || !client.auth) return false;
+    client.auth.getSession().then(({ data, error }) => {
       if (!error) syncAuthNavigation(data?.session || null);
     }).catch(() => {});
-    window.supabaseClient.auth.onAuthStateChange((_event, session) => {
-      syncAuthNavigation(session || null);
-    });
+    client.auth.onAuthStateChange((_event, session) => syncAuthNavigation(session || null));
+    return true;
+  };
+  if (!connectAuthNavigation()) {
+    window.addEventListener('gomazee:supabase-ready', connectAuthNavigation, { once: true });
   }
 
   const menu = header.querySelector('.gm-menu');
