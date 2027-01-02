@@ -1,6 +1,6 @@
 // Shared GoMazee bottom navigation
 (() => {
-  const saved = new URLSearchParams(location.search).get('saved') === '1';
+  const saved = location.pathname.endsWith('/explore.html') && new URLSearchParams(location.search).get('saved') === '1';
   const page = location.pathname.split('/').pop();
   const items = [
     ['Saved','explore.html?saved=1','bookmark',saved],
@@ -10,11 +10,15 @@
   ];
   const style = document.createElement('style');
   style.textContent = `
-    .gm-bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:9999;display:flex;background:#fff;border-top:1px solid #e7e5e4;box-shadow:0 -3px 12px #00000012;padding:8px 0 calc(8px + env(safe-area-inset-bottom));}
-    .gm-bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#78716c;font:600 12px system-ui;text-decoration:none;padding:4px 0;}
-    .gm-bottom-nav a[aria-current="page"]{color:#ea580c;}
+    .gm-bottom-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:480px;box-sizing:border-box;z-index:9999;display:flex;align-items:center;gap:3px;padding:6px;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(231,229,228,.9);border-radius:24px;box-shadow:0 8px 28px rgba(41,37,36,.16),0 2px 8px rgba(41,37,36,.08);animation:gmNavIn .35s ease-out;}
+    .gm-bottom-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#78716c;font:600 12px system-ui;text-decoration:none;padding:8px 2px;border-radius:18px;transition:background .2s,color .2s,transform .2s;-webkit-tap-highlight-color:transparent;}
+    .gm-bottom-nav a[aria-current="page"]{color:#c2410c;background:#ffedd5;}
+    .gm-bottom-nav a:active{transform:scale(.94);}
+    .gm-bottom-nav a:focus-visible{outline:2px solid #ea580c;outline-offset:2px;}
     .gm-bottom-nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-    body{padding-bottom:calc(82px + env(safe-area-inset-bottom)) !important;}
+    body{padding-bottom:calc(100px + env(safe-area-inset-bottom)) !important;}
+    @keyframes gmNavIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+    @media(prefers-reduced-motion:reduce){.gm-bottom-nav,.gm-bottom-nav a{animation:none;transition:none;}}
   `;
   document.head.appendChild(style);
   const icons = {
