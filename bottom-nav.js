@@ -6,6 +6,7 @@
     ['Home','index.html','home',page === 'index.html' || page === ''],
     ['Saved','explore.html?saved=1','bookmark',saved],
     ['Explore','explore.html','compass',page === 'explore.html' && !saved],
+    ['Sizzlers','shorts.html','video',page === 'shorts.html'],
     ['Add Spot','add.html','plus-circle',page === 'add.html'],
     ['Profile','profile.html','user',page === 'profile.html']
   ];
@@ -27,7 +28,8 @@
     bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
     compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/>',
     'plus-circle':'<circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/>',
-    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>'
   };
   const nav = document.createElement('nav');
   nav.className = 'gm-bottom-nav';
