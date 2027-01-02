@@ -132,6 +132,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script>
+    document.getElementById('homeSearchForm')?.addEventListener('submit', function(event) {
+      event.preventDefault();
+      const query = document.getElementById('homeSearchInput').value.trim();
+      window.location.href = 'explore.html' + (query ? '?q=' + encodeURIComponent(query) : '');
+    });
     // Keep signed-in visitors one tap away from their food feed.
     document.addEventListener('DOMContentLoaded', async () => {
       try {
