@@ -50,7 +50,7 @@
           <a class="btn btn-primary" href="cities.html">Find food near me <span>↗</span></a>
           <a class="btn btn-light" href="explore.html">Browse all spots</a>
         </div>
-        <div class="trust"><div class="avatars"><span>🥟</span><span>🍜</span><span>🍦</span></div><span>Discover local gems. Share what you love.</span></div>
+        <div class="trust"><div class="avatars"><span>🥟</span><span>🍲</span><span>🍨</span></div><span>Discover local gems. Share what you love.</span></div>
       </div>
       <div class="hero-art" aria-label="Street food photography">
         <div class="food-main">
@@ -58,35 +58,37 @@
           <div class="photo-label"><small>Good food. Great finds.</small><strong>Take the tasty route.</strong></div>
         </div>
         <span class="spark">✳</span>
-        <div class="float-card float-one"><span class="emoji">📍</span><div><strong>Hidden gems</strong><small>Right around your city</small></div></div>
+        <div class="float-card float-one"><span class="emoji">🛺</span><div><strong>Hidden gems</strong><small>Right around your city</small></div></div>
         <div class="float-card float-two"><span class="emoji">❤️</span><div><strong>Save your favourites</strong><small>Your personal food list</small></div></div>
-        <div class="float-card float-three"><span class="emoji">🌮</span><div><strong>Local food finds</strong></div></div>
+        <div class="float-card float-three"><span class="emoji">🫓</span><div><strong>Local food finds</strong></div></div>
       </div>
     </section>
 
     <section class="wrap quick-search">
-      <div class="search-panel">
-        <div class="search-icon">⌕</div>
-        <div class="search-text"><strong>Hungry for something?</strong><span>Choose your city and uncover its food scene.</span></div>
-        <a class="btn btn-primary" href="cities.html">Choose a city →</a>
-      </div>
+      <form class="search-panel" id="homeSearchForm" role="search">
+        <div class="search-icon" aria-hidden="true">⌕</div>
+        <label class="search-text" for="homeSearchInput"><strong>Hungry for something?</strong><span>Search a stall, dish, city or rating.</span>
+          <input id="homeSearchInput" type="search" placeholder="Try samosa in Bhilai 4+" autocomplete="off" style="display:block;width:100%;margin-top:7px;border:0;outline:0;font:inherit;font-size:13px;color:var(--ink);background:transparent" />
+        </label>
+        <button class="btn btn-primary" type="submit">Search <span>⌕</span></button>
+      </form>
     </section>
 
     <section class="wrap section" id="categories">
       <div class="section-head"><div><div class="kicker">Follow your cravings</div><h2>What are you in the mood for?</h2></div><p>From quick bites to sweet treats, explore food by the flavours you love.</p></div>
       <div class="category-grid">
         <a class="category" href="explore.html?category=Momos"><span class="cat-icon">🥟</span><strong>Momos & Dumplings</strong><small>Steamed, fried, spicy</small></a>
-        <a class="category" href="explore.html?category=Sandwiches%20%26%20Rolls"><span class="cat-icon">🥪</span><strong>Sandwiches & Rolls</strong><small>Wrapped and loaded</small></a>
-        <a class="category" href="explore.html?category=Vada%20Pav%20%26%20Pav%20Bhaji"><span class="cat-icon">🍔</span><strong>Vada Pav & Pav Bhaji</strong><small>Mumbai street favourites</small></a>
-        <a class="category" href="explore.html?category=Gulab%20Jamun%20%26%20Sweets"><span class="cat-icon">🍬</span><strong>Gulab Jamun & Sweets</strong><small>Traditional mithai</small></a>
+        <a class="category" href="explore.html?category=Sandwiches%20%26%20Rolls"><span class="cat-icon">🌯</span><strong>Sandwiches & Rolls</strong><small>Wrapped and loaded</small></a>
+        <a class="category" href="explore.html?category=Vada%20Pav%20%26%20Pav%20Bhaji"><span class="cat-icon">🥔</span><strong>Vada Pav & Pav Bhaji</strong><small>Mumbai street favourites</small></a>
+        <a class="category" href="explore.html?category=Gulab%20Jamun%20%26%20Sweets"><span class="cat-icon">🍮</span><strong>Gulab Jamun & Sweets</strong><small>Traditional mithai</small></a>
         <a class="category" href="explore.html?category=Samosa%20%26%20Kachori"><span class="cat-icon">🥟</span><strong>Samosa & Kachori</strong><small>Crispy, spicy snacks</small></a>
-        <a class="category" href="explore.html?category=Chaat%20%26%20Golgappa"><span class="cat-icon">🥣</span><strong>Chaat & Golgappa</strong><small>Pani puri, bhel, papdi</small></a>
-        <a class="category" href="explore.html?category=Ice%20Cream%20%26%20Kulfi"><span class="cat-icon">🍦</span><strong>Ice Cream & Kulfi</strong><small>Cool and creamy treats</small></a>
-        <a class="category" href="explore.html?category=Jalebi%20%26%20Halwa"><span class="cat-icon">🥞</span><strong>Jalebi & Halwa</strong><small>Warm Indian desserts</small></a>
-        <a class="category" href="explore.html?category=Dosa%20%26%20Idli"><span class="cat-icon">🥘</span><strong>Dosa & Idli</strong><small>South Indian classics</small></a>
+        <a class="category" href="explore.html?category=Chaat%20%26%20Golgappa"><span class="cat-icon">🥗</span><strong>Chaat & Golgappa</strong><small>Pani puri, bhel, papdi</small></a>
+        <a class="category" href="explore.html?category=Ice%20Cream%20%26%20Kulfi"><span class="cat-icon">🍨</span><strong>Ice Cream & Kulfi</strong><small>Cool and creamy treats</small></a>
+        <a class="category" href="explore.html?category=Jalebi%20%26%20Halwa"><span class="cat-icon">🌀</span><strong>Jalebi & Halwa</strong><small>Warm Indian desserts</small></a>
+        <a class="category" href="explore.html?category=Dosa%20%26%20Idli"><span class="cat-icon">🫓</span><strong>Dosa & Idli</strong><small>South Indian classics</small></a>
         <a class="category" href="explore.html?category=Paratha%20%26%20Kulcha"><span class="cat-icon">🫓</span><strong>Paratha & Kulcha</strong><small>Hearty desi bites</small></a>
-        <a class="category" href="explore.html?category=Pakora%20%26%20Namkeen"><span class="cat-icon">🍘</span><strong>Pakora & Namkeen</strong><small>Crunchy tea-time snacks</small></a>
-        <a class="category" href="explore.html?category=Biryani%20%26%20Rice"><span class="cat-icon">🍛</span><strong>Biryani & Rice</strong><small>Flavour-packed meals</small></a>
+        <a class="category" href="explore.html?category=Pakora%20%26%20Namkeen"><span class="cat-icon">🧆</span><strong>Pakora & Namkeen</strong><small>Crunchy tea-time snacks</small></a>
+        <a class="category" href="explore.html?category=Biryani%20%26%20Rice"><span class="cat-icon">🍚</span><strong>Biryani & Rice</strong><small>Flavour-packed meals</small></a>
       </div>
     </section>
 
