@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff7ed"><title>Saved — GoMazee</title>
+<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<style>body{background:#fafaf9}.saved-choice{appearance:none;background:#fff;border:1px solid #e7ddd4;border-radius:16px;padding:15px;width:100%;font-weight:800;color:#292524;outline:none}.saved-choice:focus{border-color:#f97316;box-shadow:0 0 0 3px #fed7aa}.saved-open{display:flex;align-items:center;justify-content:center;width:100%;padding:14px;border-radius:16px;background:#ea580c;color:#fff;font-weight:900;text-decoration:none;transition:transform .2s,background .2s}.saved-open:active{transform:scale(.98)}</style></head>
+<body class="min-h-screen text-stone-800">
+<header><div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between"><a href="index.html" class="font-black text-xl">GoMazee 🍽️</a><span class="text-xs font-bold text-stone-500">Your collection</span></div></header>
+<main class="max-w-xl mx-auto px-4 pt-8 pb-28">
+<div class="rounded-3xl bg-white border border-orange-100 shadow-sm p-6 sm:p-8">
+<div class="text-4xl mb-3">🔖</div><p class="text-xs uppercase tracking-widest font-black text-orange-600">Your GoMazee collection</p>
+<h1 class="text-3xl font-black mt-2">Saved things</h1><p class="text-sm text-stone-500 mt-2 leading-relaxed">Keep your favourite food spots and Sizzlers together. Choose what you want to revisit.</p>
+<label for="savedType" class="block text-xs font-black text-stone-600 mt-7 mb-2">SHOW MY SAVED</label>
+<select id="savedType" class="saved-choice"><option value="spots">📍 Saved Spots</option><option value="sizzlers">🎬 Saved Sizzlers</option></select>
+<p id="savedDescription" class="text-sm text-stone-500 mt-3 min-h-10">Your bookmarked food places, stalls and hidden gems.</p>
+<a id="savedOpen" class="saved-open mt-5" href="explore.html?saved=1">View Saved Spots <span class="ml-2">→</span></a>
+</div></main>
+<script>
+(()=>{const select=document.getElementById('savedType'),desc=document.getElementById('savedDescription'),link=document.getElementById('savedOpen');function sync(){const s=select.value==='sizzlers';desc.textContent=s?'The food stories and short videos you bookmarked in Sizzlers.':'Your bookmarked food places, stalls and hidden gems.';link.href=s?'shorts.html?saved=1':'explore.html?saved=1';link.innerHTML=s?'View Saved Sizzlers <span class="ml-2">→</span>':'View Saved Spots <span class="ml-2">→</span>';}select.addEventListener('change',sync);sync();})();
+</script>
+<script src="top-nav.js"></script><script src="bottom-nav.js"></script></body></html>
