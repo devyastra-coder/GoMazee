@@ -31,6 +31,12 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 .empty-inner{max-width:330px}.empty h2{font-size:25px;font-weight:950}.empty p{color:#c9bdb4;font-size:14px;line-height:1.6;margin:10px 0 18px}
 .modal{position:fixed;inset:0;background:#000b;z-index:10010;display:none;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));isolation:isolate}.modal.open{display:flex}
 .sheet{width:min(540px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:#fff;color:#241b16;border-radius:24px 24px 18px 18px;padding:20px;overscroll-behavior:contain}
+/* Reliable native keyframe entrance for mobile browsers that do not animate display:none -> flex. */
+@keyframes commentsBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes commentsSheetRise{from{opacity:.7;transform:translate3d(0,100%,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+#commentsModal.open{animation:commentsBackdropIn .24s ease both}
+#commentsModal.open .sheet{animation:commentsSheetRise .42s cubic-bezier(.22,.8,.25,1) both;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){#commentsModal.open,#commentsModal.open .sheet{animation:none!important;will-change:auto}}
 #commentsModal{padding:0 8px 0;align-items:flex-end}#commentsModal .sheet{height:min(78dvh,680px);max-height:calc(100dvh - env(safe-area-inset-top));display:flex;flex-direction:column;overflow:hidden;padding:18px 16px calc(12px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0}#commentList{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}#commentForm{flex:0 0 auto;position:relative;z-index:2;background:#fff;padding-top:10px;padding-bottom:2px;margin-top:0}#commentInput{flex:1 1 auto;min-width:0}#commentForm button{flex:0 0 auto;min-width:66px;white-space:nowrap}#uploadModal .sheet{padding-bottom:calc(20px + env(safe-area-inset-bottom))}#submitShort{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px #fff}
 .sheet h2{font-size:20px;font-weight:950}.field{width:100%;border:1px solid #e7ddd4;border-radius:12px;padding:12px;margin-top:7px;background:#fff;color:#241b16;font-size:14px}
 .primary{width:100%;padding:13px;border-radius:13px;background:#ef6b2e;color:#fff;font-weight:900;border:0;margin-top:14px}.secondary{border:1px solid #e7ddd4;border-radius:12px;padding:10px 14px;background:#fff;color:#51443b;font-weight:800}
