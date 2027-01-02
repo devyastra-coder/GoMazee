@@ -57,6 +57,32 @@
     header.querySelector('.gm-topbar-inner').appendChild(pageTitle);
   }
 
+  // Reflect the actual Supabase session in the shared header on every page.
+  // Auth state changes also cover login/logout without requiring a page refresh.
+  const loginLink = header.querySelector('.gm-login');
+  const mobileProfileLink = header.querySelector('.gm-mobile-links a[href="profile.html"]');
+  const syncAuthNavigation = (session) => {
+    const signedIn = Boolean(session && session.user);
+    if (loginLink) {
+      loginLink.textContent = signedIn ? 'My profile' : 'Log in';
+      loginLink.href = signedIn ? 'profile.html' : 'login.html';
+      loginLink.setAttribute('aria-label', signedIn ? 'Open your profile' : 'Log in');
+    }
+    if (mobileProfileLink) {
+      mobileProfileLink.textContent = signedIn ? 'My profile' : 'Log in';
+      mobileProfileLink.href = signedIn ? 'profile.html' : 'login.html';
+    }
+  };
+
+  if (window.supabaseClient && window.supabaseClient.auth) {
+    window.supabaseClient.auth.getSession().then(({ data, error }) => {
+      if (!error) syncAuthNavigation(data?.session || null);
+    }).catch(() => {});
+    window.supabaseClient.auth.onAuthStateChange((_event, session) => {
+      syncAuthNavigation(session || null);
+    });
+  }
+
   const menu = header.querySelector('.gm-menu');
   const mobile = header.querySelector('.gm-mobile-links');
   menu.addEventListener('click', () => {
