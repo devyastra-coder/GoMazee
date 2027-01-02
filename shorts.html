@@ -31,6 +31,7 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
 </head>
 <body>
 <header class="shorts-head"><a href="index.html">GoMazee <span style="color:#f36b2c">Shorts</span></a><button class="upload-open" id="openUpload">＋ Upload</button></header>
+<script src="top-nav.js"></script>
 <main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
 <div class="modal" id="uploadModal" role="dialog" aria-modal="true"><section class="sheet">
 <div class="flex items-center justify-between mb-4"><h2>Share a food Short 🎥</h2><button class="secondary" data-close="uploadModal">✕</button></div>
@@ -143,5 +144,5 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
  init().catch(err=>{feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Shorts could not start</h2><p>'+esc(err.message)+'</p></div></div>'});
 })();
 </script>
-<script src="top-nav.js"></script><script src="bottom-nav.js"></script>
+<script src="bottom-nav.js"></script>
 </body></html>
