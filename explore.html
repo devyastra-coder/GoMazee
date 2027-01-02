@@ -485,6 +485,22 @@
       q=q.replace(/\b(show|find|search|me|some|good|best|top|food|spots?|stalls?|shop|shops|nearby|near me|please|with|rating|rated|stars?)\b/gi,' ').replace(/\s+/g,' ').trim();
       return {q,minRating,city};
     }
+    function fuzzyNameMatch(name, query) {
+      const a=String(name||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+      const b=String(query||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+      if(!b.length)return true;
+      return b.every(word=>a.some(candidate=>{
+        if(candidate.includes(word)||word.includes(candidate))return true;
+        if(Math.abs(candidate.length-word.length)>2)return false;
+        let row=Array.from({length:word.length+1},(_,i)=>i);
+        for(let i=1;i<=candidate.length;i++){
+          const next=[i];
+          for(let j=1;j<=word.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(candidate[i-1]===word[j-1]?0:1));
+          row=next;
+        }
+        return row[word.length]<= (word.length>6?2:1);
+      }));
+    }
     function applyFilters() {
       const parsed=smartQueryParts(document.getElementById('searchInput').value),q=parsed.q,sort=document.getElementById('sortSelect').value,savedIds=getSavedIds();
       let list=allSpots.map(s=>({...s,dist:calcKm(uLat,uLng,s.lat,s.lng)})).filter(s=>{
@@ -495,8 +511,8 @@
         const areaOk=(nearbyOnly||activeArea==='All'||extractCity(s.area).toLowerCase()===activeArea.toLowerCase())&&(!parsed.city||extractCity(s.area).toLowerCase().includes(parsed.city));
         const landmarkOk=nearbyOnly||activeLandmark==='All'||normalizeLandmark(getLandmarkForSpot(s,activeArea))===activeLandmark;
         const savedOk=sort!=='saved'||savedIds.includes(s.id),ratingOk=parsed.minRating===null||Number(s.rating||0)>=parsed.minRating;
-        const queryOk=!q||hay.includes(q)||q.split(' ').some(w=>w.length>2&&s.spot_name.toLowerCase().includes(w));
-        const nearOk=!nearbyOnly||s.dist===null||s.dist<=25;
+        const queryOk=!q||hay.includes(q)||fuzzyNameMatch(s.spot_name,q);
+        const nearOk=!nearbyOnly||(s.dist!==null&&s.dist<=25);
         return catOk&&areaOk&&landmarkOk&&savedOk&&ratingOk&&queryOk&&nearOk;
       });
       if(nearbyOnly)list.sort((a,b)=>(a.dist??99999)-(b.dist??99999));
@@ -541,7 +557,7 @@
              <a href="add.html" class="inline-block bg-orange-600 text-white font-bold px-4 py-2 rounded-full text-xs shadow">+ Drop First Spot 🚀</a>`
           : `<div class="text-3xl">🔍🍽️</div>
              <p class="text-sm font-bold text-stone-800">Is filter mein koi spot nahi mila!</p>
-             <p class="text-xs text-stone-500">Koi aur category try karo ya khud naya spot add karo.</p>`;
+             <p class="text-xs text-stone-500">Koi aur category try karo ya khud naya spot add karo. Nearby mode mein sirf GPS-pinned stalls dikhte hain.</p>`;
         return;
       }
       msg.classList.add('hidden');
