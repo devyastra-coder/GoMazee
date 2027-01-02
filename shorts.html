@@ -59,6 +59,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  const client=window.supabaseClient;
  const feed=document.getElementById('feed');
  let currentUser=null, activeCommentShort=null, shorts=[], activeFeed='all';
+  const targetShort=new URLSearchParams(location.search).get('short');
  const demoComments={};
  let playbackObserver=null;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,6 +92,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
  }
  async function loadFeed(){
    let feedQuery=client.from('shorts').select('id,user_id,spot_id,caption,video_url,image_url,post_type,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
+   if(targetShort)feedQuery=feedQuery.eq('id',targetShort);
    if(activeFeed==='following'){
      if(!currentUser){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Sign in to see Following</h2><p>Follow food creators and their posts will appear here.</p><a class="spot" href="login.html?next=shorts.html">Log in</a></div></div>';return;}
      const {data:followRows,error:followError}=await client.from('user_follows').select('following_id').eq('follower_id',currentUser.id);
