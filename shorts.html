@@ -207,10 +207,28 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
      document.getElementById('videoFile').value='';document.getElementById('imageFile').value='';document.getElementById('caption').value='';
    }catch(err){status.textContent=err.message||'Could not submit. Please try again.';btn.disabled=false;btn.textContent='Try again';}
  });
- async function init(){
-   const {data}=await client.auth.getUser();currentUser=data.user||null;await loadFeed();
+ function withTimeout(promise,label,ms=12000){
+   let timer;
+   return Promise.race([
+     promise,
+     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out. Check your internet connection and tap Retry.')),ms);})
+   ]).finally(()=>clearTimeout(timer));
  }
- init().catch(err=>{feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Sizzlers could not start</h2><p>'+esc(err.message)+'</p></div></div>'});
+ function showFeedError(err){
+   const message=err&&err.message?err.message:'An unexpected error occurred.';
+   feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Could not load Sizzlers</h2><p>'+esc(message)+'</p><button class="upload-open" id="retryFeed">Retry</button></div></div>';
+   document.getElementById('retryFeed')?.addEventListener('click',()=>init());
+ }
+ async function init(){
+   feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2><p>Connecting to GoMazee</p></div></div>';
+   try{
+     if(!client||!client.auth)throw new Error('GoMazee could not connect to Supabase. Please refresh and try again.');
+     const {data,error}=await withTimeout(client.auth.getUser(),'Sign-in check');
+     if(error)throw error;
+     currentUser=data?.user||null;
+     await withTimeout(loadFeed(),'Sizzlers feed');
+   }catch(err){showFeedError(err);}
+ }
 })();
 </script>
 <script src="bottom-nav.js"></script>
