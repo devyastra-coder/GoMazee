@@ -75,20 +75,20 @@
     </section>
 
     <section class="wrap section" id="categories">
-      <div class="section-head"><div><div class="kicker">Follow your cravings</div><h2 role="button" tabindex="0" onclick="openMoodLocationChoice('')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMoodLocationChoice('')}" style="cursor:pointer">What are you in the mood for?</h2></div><p>From quick bites to sweet treats, explore food by the flavours you love.</p></div>
+      <div class="section-head"><div><div class="kicker">Follow your cravings</div><h2 role="button" tabindex="0" id="moodHeading" style="cursor:pointer">What are you in the mood for?</h2></div><p>From quick bites to sweet treats, explore food by the flavours you love.</p></div>
       <div class="category-grid">
-        <a class="category" href="#" data-category="Momos" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🥟</span><strong>Momos & Dumplings</strong><small>Steamed, fried, spicy</small></a>
-        <a class="category" href="#" data-category="Sandwiches%20%26%20Rolls" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🌯</span><strong>Sandwiches & Rolls</strong><small>Wrapped and loaded</small></a>
-        <a class="category" href="#" data-category="Vada%20Pav%20%26%20Pav%20Bhaji" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🥔</span><strong>Vada Pav & Pav Bhaji</strong><small>Mumbai street favourites</small></a>
-        <a class="category" href="#" data-category="Gulab%20Jamun%20%26%20Sweets" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🍮</span><strong>Gulab Jamun & Sweets</strong><small>Traditional mithai</small></a>
-        <a class="category" href="#" data-category="Samosa%20%26%20Kachori" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🥟</span><strong>Samosa & Kachori</strong><small>Crispy, spicy snacks</small></a>
-        <a class="category" href="#" data-category="Chaat%20%26%20Golgappa" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🥗</span><strong>Chaat & Golgappa</strong><small>Pani puri, bhel, papdi</small></a>
-        <a class="category" href="#" data-category="Ice%20Cream%20%26%20Kulfi" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🍨</span><strong>Ice Cream & Kulfi</strong><small>Cool and creamy treats</small></a>
-        <a class="category" href="#" data-category="Jalebi%20%26%20Halwa" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🌀</span><strong>Jalebi & Halwa</strong><small>Warm Indian desserts</small></a>
-        <a class="category" href="#" data-category="Dosa%20%26%20Idli" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🫓</span><strong>Dosa & Idli</strong><small>South Indian classics</small></a>
-        <a class="category" href="#" data-category="Paratha%20%26%20Kulcha" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🫓</span><strong>Paratha & Kulcha</strong><small>Hearty desi bites</small></a>
-        <a class="category" href="#" data-category="Pakora%20%26%20Namkeen" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🧆</span><strong>Pakora & Namkeen</strong><small>Crunchy tea-time snacks</small></a>
-        <a class="category" href="#" data-category="Biryani%20%26%20Rice" onclick="event.preventDefault();openMoodLocationChoice(this.dataset.category)"><span class="cat-icon">🍚</span><strong>Biryani & Rice</strong><small>Flavour-packed meals</small></a>
+        <a class="category" href="#" data-category="Momos"><span class="cat-icon">🥟</span><strong>Momos & Dumplings</strong><small>Steamed, fried, spicy</small></a>
+        <a class="category" href="#" data-category="Sandwiches%20%26%20Rolls"><span class="cat-icon">🌯</span><strong>Sandwiches & Rolls</strong><small>Wrapped and loaded</small></a>
+        <a class="category" href="#" data-category="Vada%20Pav%20%26%20Pav%20Bhaji"><span class="cat-icon">🥔</span><strong>Vada Pav & Pav Bhaji</strong><small>Mumbai street favourites</small></a>
+        <a class="category" href="#" data-category="Gulab%20Jamun%20%26%20Sweets"><span class="cat-icon">🍮</span><strong>Gulab Jamun & Sweets</strong><small>Traditional mithai</small></a>
+        <a class="category" href="#" data-category="Samosa%20%26%20Kachori"><span class="cat-icon">🥟</span><strong>Samosa & Kachori</strong><small>Crispy, spicy snacks</small></a>
+        <a class="category" href="#" data-category="Chaat%20%26%20Golgappa"><span class="cat-icon">🥗</span><strong>Chaat & Golgappa</strong><small>Pani puri, bhel, papdi</small></a>
+        <a class="category" href="#" data-category="Ice%20Cream%20%26%20Kulfi"><span class="cat-icon">🍨</span><strong>Ice Cream & Kulfi</strong><small>Cool and creamy treats</small></a>
+        <a class="category" href="#" data-category="Jalebi%20%26%20Halwa"><span class="cat-icon">🌀</span><strong>Jalebi & Halwa</strong><small>Warm Indian desserts</small></a>
+        <a class="category" href="#" data-category="Dosa%20%26%20Idli"><span class="cat-icon">🫓</span><strong>Dosa & Idli</strong><small>South Indian classics</small></a>
+        <a class="category" href="#" data-category="Paratha%20%26%20Kulcha"><span class="cat-icon">🫓</span><strong>Paratha & Kulcha</strong><small>Hearty desi bites</small></a>
+        <a class="category" href="#" data-category="Pakora%20%26%20Namkeen"><span class="cat-icon">🧆</span><strong>Pakora & Namkeen</strong><small>Crunchy tea-time snacks</small></a>
+        <a class="category" href="#" data-category="Biryani%20%26%20Rice"><span class="cat-icon">🍚</span><strong>Biryani & Rice</strong><small>Flavour-packed meals</small></a>
       </div>
     </section>
 
@@ -156,21 +156,21 @@
   <script src="top-nav.js"></script>
 <script src="bottom-nav.js"></script>
 
-  <div id="moodLocationModal" class="hidden fixed inset-0 z-[200] bg-black/55 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="moodLocationTitle" onclick="if(event.target===this)closeMoodLocationChoice()">
-    <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
+  <div id="moodLocationModal" class="hidden fixed inset-0 z-[200] bg-black/55 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="moodLocationTitle">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl">
       <div id="moodLocationOptions">
-        <div class="flex justify-between items-start mb-3"><div><div class="text-3xl mb-2">📍</div><h2 id="moodLocationTitle" class="text-xl font-black text-stone-900">Find food near you</h2></div><button type="button" onclick="closeMoodLocationChoice()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 font-bold" aria-label="Close">✕</button></div>
+        <div class="flex justify-between items-start mb-3"><div><div class="text-3xl mb-2">📍</div><h2 id="moodLocationTitle" class="text-xl font-black text-stone-900">Find food near you</h2></div><button type="button" data-mood-action="close" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 font-bold" aria-label="Close">✕</button></div>
         <p class="text-sm text-stone-500 mb-5">Choose how you want to discover this food category.</p>
         <div class="grid gap-3">
-          <button type="button" onclick="moodSearchNearby()" class="w-full rounded-2xl bg-orange-600 text-white px-4 py-4 text-left"><span class="block text-sm font-extrabold">📍 Search nearby</span><span class="block text-xs opacity-90 mt-1">Use your current location.</span></button>
-          <button type="button" onclick="showMoodManualCity()" class="w-full rounded-2xl border border-stone-200 bg-stone-50 text-stone-800 px-4 py-4 text-left"><span class="block text-sm font-extrabold">✍️ Enter manually</span><span class="block text-xs text-stone-500 mt-1">Choose a city to explore.</span></button>
+          <button type="button" data-mood-action="nearby" class="w-full rounded-2xl bg-orange-600 text-white px-4 py-4 text-left"><span class="block text-sm font-extrabold">📍 Search nearby</span><span class="block text-xs opacity-90 mt-1">Use your current location.</span></button>
+          <button type="button" data-mood-action="manual" class="w-full rounded-2xl border border-stone-200 bg-stone-50 text-stone-800 px-4 py-4 text-left"><span class="block text-sm font-extrabold">✍️ Enter manually</span><span class="block text-xs text-stone-500 mt-1">Choose a city to explore.</span></button>
         </div>
-        <button type="button" onclick="closeMoodLocationChoice()" class="w-full py-3 mt-2 text-xs font-bold text-stone-500">Cancel</button>
+        <button type="button" data-mood-action="close" class="w-full py-3 mt-2 text-xs font-bold text-stone-500">Cancel</button>
       </div>
       <div id="moodManualCity" class="hidden">
-        <div class="flex justify-between items-center mb-4"><button type="button" onclick="showMoodLocationOptions()" class="text-sm font-bold text-orange-700">← Back</button><button type="button" onclick="closeMoodLocationChoice()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 font-bold" aria-label="Close">✕</button></div>
+        <div class="flex justify-between items-center mb-4"><button type="button" data-mood-action="back" class="text-sm font-bold text-orange-700">← Back</button><button type="button" data-mood-action="close" class="w-9 h-9 rounded-full bg-stone-100 text-stone-600 font-bold" aria-label="Close">✕</button></div>
         <div class="text-3xl mb-2">🏙️</div><h2 class="text-xl font-black text-stone-900">Enter your city</h2><p class="text-sm text-stone-500 mt-1 mb-4">We'll show this food category in your chosen city.</p>
-        <form onsubmit="event.preventDefault();moodApplyManualCity()" class="space-y-3"><input id="moodCityInput" type="text" autocomplete="address-level2" placeholder="e.g. Bhilai or Varanasi" required class="w-full rounded-2xl border border-stone-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-400"/><button type="submit" class="w-full rounded-2xl bg-orange-600 text-white px-4 py-3 text-sm font-extrabold">Explore this food</button></form>
+        <form id="moodCityForm" class="space-y-3"><input id="moodCityInput" type="text" autocomplete="address-level2" placeholder="e.g. Bhilai or Varanasi" required class="w-full rounded-2xl border border-stone-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-400"/><button type="submit" class="w-full rounded-2xl bg-orange-600 text-white px-4 py-3 text-sm font-extrabold">Explore this food</button></form>
       </div>
     </div>
   </div>
@@ -194,29 +194,55 @@
     function showMoodManualCity() {
       document.getElementById('moodLocationOptions').classList.add('hidden');
       document.getElementById('moodManualCity').classList.remove('hidden');
-      setTimeout(()=>document.getElementById('moodCityInput')?.focus(),80);
+      document.getElementById('moodCityInput').focus();
     }
     function moodExploreUrl(extra) {
-      const params=new URLSearchParams(extra);
-      if(moodSelectedCategory) params.set('category',decodeURIComponent(moodSelectedCategory));
-      return 'explore.html?'+params.toString();
+      const params = new URLSearchParams(extra);
+      if (moodSelectedCategory) params.set('category', decodeURIComponent(moodSelectedCategory));
+      return 'explore.html?' + params.toString();
     }
     function moodSearchNearby() {
-      closeMoodLocationChoice();
-      if(!navigator.geolocation) { alert('Location is not supported by this browser. Please enter your city manually.'); openMoodLocationChoice(moodSelectedCategory); showMoodManualCity(); return; }
+      if (!navigator.geolocation) {
+        alert('Location is not supported. Please enter your city manually.');
+        showMoodManualCity(); return;
+      }
       navigator.geolocation.getCurrentPosition(
-        pos => { window.location.href=moodExploreUrl({nearby:'1',lat:String(pos.coords.latitude),lng:String(pos.coords.longitude)}); },
-        () => { alert('Location permission was not granted. You can enter your city manually.'); openMoodLocationChoice(moodSelectedCategory); showMoodManualCity(); },
-        {enableHighAccuracy:true,timeout:12000,maximumAge:60000}
+        pos => { window.location.href = moodExploreUrl({nearby:'1',lat:String(pos.coords.latitude),lng:String(pos.coords.longitude)}); },
+        () => { alert('Location permission was not granted. Please enter your city manually.'); showMoodManualCity(); },
+        {enableHighAccuracy:true,timeout:15000,maximumAge:60000}
       );
     }
     function moodApplyManualCity() {
-      const city=document.getElementById('moodCityInput').value.trim();
-      if(!city) return;
-      localStorage.setItem('gomazee_city',city);
-      window.location.href=moodExploreUrl({city});
+      const city = document.getElementById('moodCityInput').value.trim();
+      if (!city) return;
+      localStorage.setItem('gomazee_city', city);
+      window.location.href = moodExploreUrl({city});
     }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.category[data-category]').forEach(card => {
+        card.addEventListener('click', event => {
+          event.preventDefault();
+          openMoodLocationChoice(card.dataset.category);
+        });
+      });
+      const heading = document.getElementById('moodHeading');
+      heading?.addEventListener('click', () => openMoodLocationChoice(''));
+      heading?.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMoodLocationChoice(''); }
+      });
+      const modal = document.getElementById('moodLocationModal');
+      modal?.addEventListener('click', event => {
+        if (event.target === modal) closeMoodLocationChoice();
+        const action = event.target.closest('[data-mood-action]')?.dataset.moodAction;
+        if (action === 'close') closeMoodLocationChoice();
+        if (action === 'nearby') moodSearchNearby();
+        if (action === 'manual') showMoodManualCity();
+        if (action === 'back') showMoodLocationOptions();
+      });
+      document.getElementById('moodCityForm')?.addEventListener('submit', event => {
+        event.preventDefault(); moodApplyManualCity();
+      });
+    });
   </script>
-
 </body>
 </html>
