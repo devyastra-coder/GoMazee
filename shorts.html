@@ -179,9 +179,10 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
    const box=document.getElementById('commentList');if(error){box.textContent='Could not load comments: '+error.message;return;}
    const rows=data||[],ids=[...new Set(rows.map(x=>x.user_id))];const {data:ps}=ids.length?await client.from('user_profiles').select('user_id,display_name').in('user_id',ids):{data:[]};const map=Object.fromEntries((ps||[]).map(p=>[p.user_id,p.display_name]));
    const replies={};rows.filter(x=>x.parent_comment_id).forEach(x=>(replies[x.parent_comment_id]??=[]).push(x));
-   const renderOne=x=>'<div class="comment-row"><strong>'+esc(map[x.user_id]||'Food explorer')+'</strong><div>'+esc(x.comment)+'</div>'+(currentUser?'<button class="reply-action" data-reply="'+x.id+'" data-reply-name="'+esc(map[x.user_id]||'Food explorer')+'">↳ Reply</button>':'')+'</div>';
-   box.innerHTML=rows.filter(x=>!x.parent_comment_id).map(x=>renderOne(x)+(replies[x.id]?.length?'<div class="comment-replies">'+replies[x.id].map(renderOne).join('')+'</div>':'')).join('')||'<p class="muted">No comments yet. Start the conversation.</p>';
+   const renderOne=(x,allowReply=true)=>'<div class="comment-row"><strong>'+esc(map[x.user_id]||'Food explorer')+'</strong><div>'+esc(x.comment)+'</div>'+(currentUser&&allowReply?'<button class="reply-action" data-reply="'+x.id+'" data-reply-name="'+esc(map[x.user_id]||'Food explorer')+'">↳ Reply</button>':'')+'</div>';
+   box.innerHTML=rows.filter(x=>!x.parent_comment_id).map(x=>renderOne(x)+(replies[x.id]?.length?'<div class="comment-replies">'+replies[x.id].map(x=>renderOne(x,false)).join('')+'</div>':'')).join('')||'<p class="muted">No comments yet. Start the conversation.</p>';
  }
+  document.getElementById('cancelReply').addEventListener('click',()=>{activeReplyParent=null;activeReplyName='';document.getElementById('replyingNote').classList.remove('show');document.getElementById('commentInput').placeholder='Add a helpful comment…';});
  document.getElementById('commentForm').addEventListener('submit',async e=>{
    e.preventDefault();
    const input=document.getElementById('commentInput'),comment=input.value.trim();if(!comment)return;
