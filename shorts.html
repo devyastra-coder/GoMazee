@@ -16,7 +16,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 .short-meta{position:absolute;left:14px;right:82px;bottom:24px;z-index:2;text-shadow:0 2px 10px #000;max-width:calc(100% - 104px)}
 .short-meta .creator{font-weight:850;font-size:16px;letter-spacing:.1px}.creator-link{color:#fff;text-decoration:none;border:0;display:inline-flex;align-items:center;gap:9px;min-height:38px}
 .feed-switch{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(24,18,14,.78);border:1px solid #ffffff30;backdrop-filter:blur(10px)}
-.feed-switch button{border:0;border-radius:999px;padding:8px 15px;background:transparent;color:#fff;font-size:12px;font-weight:850}.feed-switch button[aria-pressed=true]{background:#f36b2c}
+.feed-switch button{border:0;border-radius:999px;padding:8px 15px;background:transparent;color:#fff;font-size:12px;font-weight:850}.feed-switch button[aria-pressed=true]{background:#f36b2c}.feed-switch .feed-discover{display:inline-flex;align-items:center;border-radius:999px;padding:8px 13px;color:#fff;text-decoration:none;font-size:12px;font-weight:850;background:rgba(255,255,255,.12)}.feed-switch .feed-discover:active{background:#f36b2c}
 .short-meta .caption{font-size:16px;line-height:1.55;margin-top:10px;font-weight:550;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .short-meta .spot{display:inline-flex;align-items:center;gap:5px;margin-top:11px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);font-size:12px;font-weight:750;color:white;text-decoration:none;backdrop-filter:blur(8px)}
 .short-actions{position:absolute;right:10px;bottom:26px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:7px;width:54px}
@@ -39,7 +39,7 @@ body{padding-bottom:82px}.upload-open{background:#f36b2c;color:#fff;border:0;bor
 </head>
 <body>
 <div class="create-menu" id="createMenu" aria-hidden="true"><button class="create-option" data-create="video"><span>🎥</span> Video</button><button class="create-option" data-create="image"><span>🖼️</span> Image</button><button class="create-option" data-create="text"><span>✍️</span> Text</button></div><button class="sizzler-create" id="openCreate" aria-label="Create a post" aria-expanded="false">＋</button>
-<div class="feed-switch" aria-label="Sizzlers feed"><button id="allFeedBtn" aria-pressed="true">For You</button><button id="followingFeedBtn" aria-pressed="false">Following</button></div><main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
+<div class="feed-switch" aria-label="Sizzlers feed"><button id="allFeedBtn" aria-pressed="true">For You</button><button id="followingFeedBtn" aria-pressed="false">Following</button><a href="creators.html" class="feed-discover">Creators</a></div><main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
 <div class="modal" id="uploadModal" role="dialog" aria-modal="true"><section class="sheet">
 <div class="flex items-center justify-between mb-4"><h2 id="createTitle">Create a Sizzler</h2><button class="secondary" data-close="uploadModal">✕</button></div>
 <p class="muted" id="createHint">Share a food moment with the GoMazee community. Posts appear after review.</p>
