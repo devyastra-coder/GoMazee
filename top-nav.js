@@ -20,7 +20,7 @@
       <nav class="gm-main-links" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="explore.html" ${page === 'explore.html' && !saved ? 'aria-current="page"' : ''}>Explore</a>
-        <a href="shorts.html" ${page === 'shorts.html' ? 'aria-current="page"' : ''}>Shorts</a>
+        <a href="shorts.html" ${page === 'shorts.html' ? 'aria-current="page"' : ''}>Sizzlers</a>
         <a href="about.html">About us</a>
       </nav>
       <div class="gm-top-actions">
@@ -30,7 +30,7 @@
       <button class="gm-menu" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
     </div>
     <div class="gm-mobile-links" hidden>
-      <a href="index.html">Home</a><a href="explore.html">Explore</a><a href="shorts.html">Shorts</a><a href="about.html">About us</a>
+      <a href="index.html">Home</a><a href="explore.html">Explore</a><a href="shorts.html" >Sizzlers</a><a href="about.html">About us</a>
       <a href="cities.html">Choose city</a><a href="add.html">＋ Add a spot</a><a href="profile.html">Profile</a>
     </div>`;
   oldHeader.replaceWith(header);
