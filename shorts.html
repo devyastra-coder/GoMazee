@@ -75,7 +75,7 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
    const [profiles,spots,likes,comments,shares,following]=await Promise.all([
      client.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id',ids),
      spotIds.length?client.from('spots').select('id,spot_name,area').in('id',spotIds):Promise.resolve({data:[]}),
-     currentUser?client.from('short_likes').select('short_id,user_id').in('short_id',shortIds):Promise.resolve({data:[]}),
+     client.from('short_likes').select('short_id,user_id').in('short_id',shortIds),
      client.from('short_comments').select('short_id').in('short_id',shortIds),
      client.from('short_shares').select('short_id,user_id').in('short_id',shortIds),
      currentUser?client.from('user_follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',ids):Promise.resolve({data:[]})
