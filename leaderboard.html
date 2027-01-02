@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7ed">
+  <title>Leaderboard — GoMazee</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    body{background:#fafaf9}
+    .gm-card{background:#fff;border:1px solid #eee7e2;border-radius:22px;box-shadow:0 5px 20px rgba(41,37,36,.045)}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body class="min-h-screen pb-28 text-stone-800">
+  <header class="bg-gradient-to-r from-orange-600 to-amber-500 text-white">
+    <div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-5">
+      <a href="profile.html" class="text-sm font-bold">← Profile</a>
+      <span class="text-lg font-black">🏆 GoMazee Rankings</span>
+      <a href="explore.html" class="text-sm font-bold">Explore</a>
+    </div>
+  </header>
+  <main class="mx-auto max-w-2xl space-y-5 px-4 py-6">
+    <section class="rounded-3xl bg-gradient-to-br from-orange-600 to-amber-400 p-6 text-white">
+      <p class="text-xs font-black uppercase tracking-widest text-orange-100">The food explorer hall of fame</p>
+      <h1 class="mt-2 text-3xl font-black">Leaderboard</h1>
+      <p class="mt-2 max-w-md text-sm text-white/90">Earn Mazee Points by sharing useful food discoveries, approved spots and honest experiences.</p>
+      <div class="mt-4 inline-flex rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold">🌏 All India · All-time points</div>
+    </section>
+    <div id="leaderboardStatus" class="gm-card p-5 text-center text-sm text-stone-500">Loading food explorers…</div>
+    <section id="leaderboard" class="space-y-3" hidden></section>
+    <p class="text-center text-[11px] leading-relaxed text-stone-400">Rankings use verified Mazee Points. More ways to earn points and city rankings will arrive as GoMazee's community features expand.</p>
+  </main>
+  <script>
+  (async function(){
+    const status=document.getElementById('leaderboardStatus');
+    const list=document.getElementById('leaderboard');
+    const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const levels=[{min:150,name:'Street Food Explorer'},{min:400,name:'Foodie'},{min:900,name:'Food Hunter'},{min:1800,name:'Food Connoisseur'},{min:3500,name:'Food Influencer'},{min:7000,name:'Local Legend'},{min:15000,name:'GoMazee Elite'}];
+    try{
+      const {data,error}=await supabaseClient.from('user_profiles').select('user_id,display_name,points').order('points',{ascending:false}).order('created_at',{ascending:true}).limit(100);
+      if(error) throw error;
+      const users=data||[];
+      if(!users.length){status.textContent='No explorers on the leaderboard yet. Be the first!';return;}
+      const rows=users.map((u,i)=>{
+        const level=[...levels].reverse().find(x=>u.points>=x.min)?.name||'Food Newbie';
+        const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
+        return '<article class="gm-card flex items-center gap-3 p-4">'+
+          '<div class="w-9 shrink-0 text-center text-lg font-black">'+medal+'</div>'+
+          '<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-lg font-black text-orange-800">'+esc((u.display_name||'F').trim().charAt(0).toUpperCase())+'</div>'+
+          '<div class="min-w-0 flex-1"><div class="truncate text-sm font-extrabold">'+esc(u.display_name||'Food explorer')+'</div><div class="mt-1 truncate text-[11px] text-stone-500">'+esc(level)+'</div></div>'+
+          '<div class="text-right"><div class="text-base font-black text-orange-700">'+Number(u.points||0).toLocaleString('en-IN')+'</div><div class="text-[10px] font-bold text-stone-400">MAZEE PTS</div></div>'+
+        '</article>';
+      }).join('');
+      status.hidden=true;list.hidden=false;list.innerHTML=rows;
+    }catch(error){status.textContent='Could not load the leaderboard: '+(error.message||'Please refresh.');}
+  })();
+  </script>
+  <script src="top-nav.js"></script>
+  <script src="bottom-nav.js"></script>
+</body>
+</html>
