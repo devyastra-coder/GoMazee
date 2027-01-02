@@ -7,7 +7,6 @@
     ['Saved','explore.html?saved=1','bookmark',saved],
     ['Explore','explore.html','compass',page === 'explore.html' && !saved],
     ['Sizzlers','shorts.html','video',page === 'shorts.html'],
-    ['Add Spot','add.html','plus-circle',page === 'add.html'],
     ['Profile','profile.html','user',page === 'profile.html']
   ];
   const style = document.createElement('style');
