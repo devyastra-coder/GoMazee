@@ -41,144 +41,73 @@
       <a href="explore.html" class="text-xs font-bold bg-white/20 rounded-full px-3 py-2">Explore food ↗</a>
     </div>
   </header>
-
   <main class="max-w-lg mx-auto px-4 pt-5 pb-8 space-y-5">
     <div id="loading" class="gm-card p-6 text-center text-sm text-stone-500">Loading your profile…</div>
     <section id="signedOut" class="gm-card p-7 text-center space-y-3" hidden>
-      <div class="text-5xl">👋</div>
-      <h1 class="text-2xl font-black">Your food journey starts here</h1>
+      <div class="text-5xl">👋</div><h1 class="text-2xl font-black">Your food journey starts here</h1>
       <p class="text-sm text-stone-500">Log in to see your profile, submitted spots and saved gems.</p>
       <a href="login.html" class="inline-block rounded-full bg-orange-600 px-6 py-3 text-sm font-extrabold text-white">Log in / Sign up</a>
     </section>
-
-    <div id="dashboard" hidden class="space-y-5">
-      <details class="profile-dropdown gm-card" open id="profileOverview">
-        <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">👤</span><span class="min-w-0"><strong class="block text-sm font-extrabold">Profile overview</strong><span class="block text-[11px] font-medium text-stone-500">Tap to expand</span></span></span><span class="dropdown-chevron">⌄</span></summary>
-        <div class="profile-dropdown-content">      <section class="gm-card overflow-hidden">
-        <div class="h-24 bg-gradient-to-r from-orange-500 via-orange-400 to-amber-300"></div>
-        <div class="px-5 pb-5">
-          <div class="-mt-10 flex items-end justify-between gap-3">
-            <div id="avatar" class="h-20 w-20 rounded-2xl border-4 border-white bg-stone-900 text-white flex items-center justify-center text-3xl font-black shadow-md">G</div>
-            <span class="mb-1 rounded-full bg-orange-50 px-3 py-1.5 text-[11px] font-extrabold text-orange-700">FOOD EXPLORER</span>
-          </div>
-          <h1 id="profileName" class="mt-3 text-2xl font-black tracking-tight">Food explorer</h1>
-          <p id="profileEmail" class="mt-1 text-sm text-stone-500 break-all"></p>
-          <p id="joinedDate" class="mt-2 text-xs text-stone-400"></p>
-          <div class="mt-4 grid grid-cols-3 gap-2">
-            <div class="rounded-2xl bg-stone-50 p-3 text-center"><div id="liveCount" class="text-xl font-black text-stone-900">0</div><div class="text-[10px] font-bold text-stone-500">LIVE SPOTS</div></div>
-            <div class="rounded-2xl bg-stone-50 p-3 text-center"><div id="pendingCount" class="text-xl font-black text-stone-900">0</div><div class="text-[10px] font-bold text-stone-500">PENDING</div></div>
-            <div class="rounded-2xl bg-stone-50 p-3 text-center"><div id="savedCount" class="text-xl font-black text-stone-900">0</div><div class="text-[10px] font-bold text-stone-500">SAVED</div></div>
-          </div>
-          <div class="mt-4 flex gap-2">
-            <a href="add.html" class="flex-1 rounded-xl bg-orange-600 px-4 py-3 text-center text-sm font-extrabold text-white">＋ Add a spot</a>
-            <button id="logout" class="rounded-xl border border-stone-200 px-4 py-3 text-sm font-bold text-stone-600">Log out</button>
-          </div>
-        </div>
-      </section>
-
-      <details class="profile-dropdown gm-card" id="pointsDropdown">
-        <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">⭐</span><span class="min-w-0"><strong class="block text-sm font-extrabold">Mazee Points & Level</strong><span class="block text-[11px] font-medium text-stone-500">Tap to expand</span></span></span><span class="dropdown-chevron">⌄</span></summary>
+    <div id="dashboard" hidden class="space-y-4">
+      <details class="profile-dropdown gm-card" open>
+        <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">👤</span><span><strong class="block text-sm font-extrabold">Profile overview</strong><span class="block text-[11px] text-stone-500">Your account and activity</span></span></span><span class="dropdown-chevron">⌄</span></summary>
         <div class="profile-dropdown-content">
+          <section class="gm-card overflow-hidden mt-3">
+            <div class="h-24 bg-gradient-to-r from-orange-500 via-orange-400 to-amber-300"></div>
+            <div class="px-5 pb-5"><div class="-mt-10 flex items-end justify-between gap-3"><div id="avatar" class="h-20 w-20 rounded-2xl border-4 border-white bg-stone-900 text-white flex items-center justify-center text-3xl font-black shadow-md">G</div><span class="mb-1 rounded-full bg-orange-50 px-3 py-1.5 text-[11px] font-extrabold text-orange-700">FOOD EXPLORER</span></div>
+              <h1 id="profileName" class="mt-3 text-2xl font-black tracking-tight">Food explorer</h1><p id="profileEmail" class="mt-1 text-sm text-stone-500 break-all"></p><p id="joinedDate" class="mt-2 text-xs text-stone-400"></p>
+              <div class="mt-4 grid grid-cols-3 gap-2">
+                <div class="rounded-2xl bg-stone-50 p-3 text-center"><div id="liveCount" class="text-xl font-black text-stone-900">0</div><div class="text-[10px] font-bold text-stone-500">LIVE SPOTS</div></div>
+                <div class="rounded-2xl bg-stone-50 p-3 text-center"><div id="pendingCount" class="text-xl font-black text-stone-900">0</div><div class="text-[10px] font-bold text-stone-500">PENDING</div></div>
+                <div class="rounded-2xl bg-stone-50 p-3 text-center"><div id="savedCount" class="text-xl font-black text-stone-900">0</div><div class="text-[10px] font-bold text-stone-500">SAVED</div></div>
+              </div>
+              <div class="mt-4 flex gap-2"><a href="add.html" class="flex-1 rounded-xl bg-orange-600 px-4 py-3 text-center text-sm font-extrabold text-white">＋ Add a spot</a><button id="logout" class="rounded-xl border border-stone-200 px-4 py-3 text-sm font-bold text-stone-600">Log out</button></div>
+            </div>
+          </section>
         </div>
-      </details>      <section class="gm-card p-5 space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <div><p class="text-[11px] font-black uppercase tracking-wider text-orange-700">Mazee Points</p><div class="mt-1 flex items-baseline gap-2"><strong id="mazePoints" class="text-3xl font-black">50</strong><span class="text-xs font-bold text-stone-500">MP</span></div></div>
-          <div class="text-right"><div id="mazeLevel" class="text-sm font-black text-stone-900">Food Newbie</div><div id="mazeNext" class="text-[11px] text-stone-500">Next: Street Food Explorer</div></div>
-        </div>
-        <div class="h-2.5 overflow-hidden rounded-full bg-orange-100"><div id="mazeProgress" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400" style="width:0%"></div></div>
-        <div class="flex items-center justify-between text-[10px] text-stone-500"><span id="mazeProgressText">Progress to next level</span><a href="leaderboard.html" class="font-extrabold text-orange-700">Leaderboard ↗</a></div>
-        <div id="mazeBadges" class="flex flex-wrap gap-2"></div>
-      </section>
+      </details>
 
-      <details class="profile-dropdown gm-card" id="achievementsDropdown">
-        <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">🏅</span><span class="min-w-0"><strong class="block text-sm font-extrabold">Achievements & badges</strong><span class="block text-[11px] font-medium text-stone-500">Tap to expand</span></span></span><span class="dropdown-chevron">⌄</span></summary>
-        <div class="profile-dropdown-content">
-        </div>
-      </details>      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div><h2 class="text-lg font-black">Achievements & badges</h2><p class="text-xs text-stone-500">Your earned rewards and what's left to unlock</p></div>
-          <span class="text-2xl">🏅</span>
-        </div>
-        <div id="achievementGrid" class="grid grid-cols-2 gap-3">
-          <div class="gm-card p-4 text-center text-xs text-stone-400">Loading achievements…</div>
-        </div>
-      </section>
+      <details class="profile-dropdown gm-card">
+        <summary class="profile-dropdown-summary"><span class="flex items-center gap-3"><span class="profile-section-icon">⭐</span><span><strong class="block text-sm font-extrabold">Mazee Points & Level</strong><span class="block text-[11px] text-stone-500">Your points and current rank</span></span></span><span class="dropdown-chevron">⌄</span></summary>
+        <div class="profile-dropdown-content"><section class="gm-card p-5 space-y-3 mt-3">
+          <div class="flex items-center justify-between gap-3"><div><p class="text-[11px] font-black uppercase tracking-wider text-orange-700">Mazee Points</p><div class="mt-1 flex items-baseline gap-2"><strong id="mazePoints" class="text-3xl font-black">0</strong><span class="text-xs font-bold text-stone-500">MP</span></div></div><div class="text-right"><div id="mazeLevel" class="text-sm font-black text-stone-900">Food Newbie</div><div id="mazeNext" class="text-[11px] text-stone-500">Next: Street Food Explorer</div></div></div>
+          <div class="h-2.5 overflow-hidden rounded-full bg-orange-100"><div id="mazeProgress" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400" style="width:0%"></div></div>
+          <div class="flex items-center justify-between text-[10px] text-stone-500"><span id="mazeProgressText">Progress to next level</span><a href="leaderboard.html" class="font-extrabold text-orange-700">Leaderboard ↗</a></div><div id="mazeBadges" class="flex flex-wrap gap-2"></div>
+        </section></div>
+      </details>
 
-      <details class="profile-dropdown gm-card" id="leaderboardDropdown">
-        <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">🏆</span><span class="min-w-0"><strong class="block text-sm font-extrabold">Leaderboard</strong><span class="block text-[11px] font-medium text-stone-500">Tap to expand</span></span></span><span class="dropdown-chevron">⌄</span></summary>
-        <div class="profile-dropdown-content">
-        </div>
-      </details>      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div><h2 class="text-lg font-black">Leaderboard</h2><p class="text-xs text-stone-500">Top GoMazee food explorers</p></div>
-          <span class="text-2xl">🏆</span>
-        </div>
-        <div id="profileLeaderboard" class="space-y-2">
-          <div class="gm-card p-4 text-center text-xs text-stone-400">Loading leaderboard…</div>
-        </div>
-        <a href="leaderboard.html" class="block rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-center text-xs font-extrabold text-orange-800">View full leaderboard →</a>
-      </section>
+      <details class="profile-dropdown gm-card">
+        <summary class="profile-dropdown-summary"><span class="flex items-center gap-3"><span class="profile-section-icon">🏅</span><span><strong class="block text-sm font-extrabold">Achievements & badges</strong><span class="block text-[11px] text-stone-500">Your achievement journey</span></span></span><span class="dropdown-chevron">⌄</span></summary>
+        <div class="profile-dropdown-content"><section class="space-y-3 pt-3"><div><h2 class="text-lg font-black">Achievement journey</h2><p class="text-xs text-stone-500">Follow the path and unlock each milestone.</p></div><div id="achievementGrid" class="achievement-flow"><div class="gm-card p-4 text-center text-xs text-stone-400">Loading achievements…</div></div></section></div>
+      </details>
 
-      <details class="profile-dropdown gm-card" id="contributionsDropdown">
-        <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">📍</span><span class="min-w-0"><strong class="block text-sm font-extrabold">My contributions</strong><span class="block text-[11px] font-medium text-stone-500">Tap to expand</span></span></span><span class="dropdown-chevron">⌄</span></summary>
-        <div class="profile-dropdown-content">
-        </div>
-      </details>      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div><h2 class="text-lg font-black">My contributions</h2><p class="text-xs text-stone-500">Spots you’ve shared with the community</p></div>
-          <span class="text-xl">📍</span>
-        </div>
-        <div class="flex gap-2 overflow-x-auto gm-scroll">
-          <button class="gm-tab rounded-full border px-4 py-2 text-xs font-extrabold whitespace-nowrap" data-tab="live" aria-selected="true">Live spots</button>
-          <button class="gm-tab rounded-full border px-4 py-2 text-xs font-extrabold whitespace-nowrap" data-tab="pending" aria-selected="false">Pending review</button>
-        </div>
-        <div id="mySpots" class="space-y-3"></div>
-      </section>
+      <details class="profile-dropdown gm-card">
+        <summary class="profile-dropdown-summary"><span class="flex items-center gap-3"><span class="profile-section-icon">🏆</span><span><strong class="block text-sm font-extrabold">Leaderboard</strong><span class="block text-[11px] text-stone-500">Top GoMazee food explorers</span></span></span><span class="dropdown-chevron">⌄</span></summary>
+        <div class="profile-dropdown-content"><section class="space-y-3 pt-3"><div id="profileLeaderboard" class="space-y-2"><div class="gm-card p-4 text-center text-xs text-stone-400">Loading leaderboard…</div></div><a href="leaderboard.html" class="block rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-center text-xs font-extrabold text-orange-800">View full leaderboard →</a></section></div>
+      </details>
 
-      <details class="profile-dropdown gm-card" id="savedDropdown">
-        <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">🔖</span><span class="min-w-0"><strong class="block text-sm font-extrabold">Saved gems</strong><span class="block text-[11px] font-medium text-stone-500">Tap to expand</span></span></span><span class="dropdown-chevron">⌄</span></summary>
-        <div class="profile-dropdown-content">
-        </div>
-      </details>      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div><h2 class="text-lg font-black">Saved gems</h2><p class="text-xs text-stone-500">Your personal must-try list</p></div>
-          <a href="explore.html?saved=1" class="text-xs font-extrabold text-orange-700">See all ↗</a>
-        </div>
-        <div id="savedSpots" class="space-y-3"></div>
-      </section>
+      <details class="profile-dropdown gm-card">
+        <summary class="profile-dropdown-summary"><span class="flex items-center gap-3"><span class="profile-section-icon">📍</span><span><strong class="block text-sm font-extrabold">My contributions</strong><span class="block text-[11px] text-stone-500">Spots you’ve shared</span></span></span><span class="dropdown-chevron">⌄</span></summary>
+        <div class="profile-dropdown-content"><section class="space-y-3 pt-3"><div class="flex gap-2 overflow-x-auto gm-scroll"><button class="gm-tab rounded-full border px-4 py-2 text-xs font-extrabold whitespace-nowrap" data-tab="live" aria-selected="true">Live spots</button><button class="gm-tab rounded-full border px-4 py-2 text-xs font-extrabold whitespace-nowrap" data-tab="pending" aria-selected="false">Pending review</button></div><div id="mySpots" class="space-y-3"></div></section></div>
+      </details>
 
-        </div>
-      </details>      <p class="pb-2 text-center text-[11px] text-stone-400">Made for food lovers, by food lovers. ❤️</p>
+      <details class="profile-dropdown gm-card">
+        <summary class="profile-dropdown-summary"><span class="flex items-center gap-3"><span class="profile-section-icon">🔖</span><span><strong class="block text-sm font-extrabold">Saved gems</strong><span class="block text-[11px] text-stone-500">Your personal must-try list</span></span></span><span class="dropdown-chevron">⌄</span></summary>
+        <div class="profile-dropdown-content"><section class="space-y-3 pt-3"><div class="flex items-center justify-between"><div><h2 class="text-lg font-black">Saved gems</h2><p class="text-xs text-stone-500">Your personal must-try list</p></div><a href="explore.html?saved=1" class="text-xs font-extrabold text-orange-700">See all ↗</a></div><div id="savedSpots" class="space-y-3"></div></section></div>
+      </details>
+      <p class="pb-2 text-center text-[11px] text-stone-400">Made for food lovers, by food lovers. ❤️</p>
     </div>
 
-    <details class="profile-dropdown gm-card" id="moreDropdown">
-      <summary class="profile-dropdown-summary"><span class="flex min-w-0 items-center gap-3"><span class="profile-section-icon">ℹ️</span><span><strong class="block text-sm font-extrabold">More from GoMazee</strong><span class="block text-[11px] font-medium text-stone-500">About, join and contact</span></span></span><span class="dropdown-chevron">⌄</span></summary>
-      <div class="profile-dropdown-content">    <section class="space-y-3">
-      <div><h2 class="text-lg font-black">More from GoMazee</h2><p class="text-xs text-stone-500">Get involved, learn about us or reach our team.</p></div>
-      <div class="grid grid-cols-1 gap-3">
-        <a href="about.html" class="gm-card flex items-center gap-4 p-4 hover:border-orange-200">
-          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-2xl">📖</span>
-          <span class="min-w-0 flex-1"><strong class="block text-sm font-extrabold">About Us</strong><span class="mt-1 block text-xs text-stone-500">Our mission, story and co-founders.</span></span>
-          <span class="text-lg text-stone-400">›</span>
-        </a>
-        <a href="mailto:bdduworkshop1229@gmail.com?subject=Join%20the%20GoMazee%20team" class="gm-card flex items-center gap-4 p-4 hover:border-orange-200">
-          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-2xl">🤝</span>
-          <span class="min-w-0 flex-1"><strong class="block text-sm font-extrabold">Join Us</strong><span class="mt-1 block text-xs text-stone-500">Collaborate, volunteer or help grow GoMazee in your city.</span></span>
-          <span class="text-lg text-stone-400">›</span>
-        </a>
-        <a href="mailto:bdduworkshop1229@gmail.com?subject=Hello%20GoMazee" class="gm-card flex items-center gap-4 p-4 hover:border-orange-200">
-          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-2xl">✉️</span>
-          <span class="min-w-0 flex-1"><strong class="block text-sm font-extrabold">Contact Us</strong><span class="mt-1 block text-xs text-stone-500">Questions, feedback, partnerships and pop-up inquiries.</span><span class="mt-1 block text-xs font-bold text-orange-700">bdduworkshop1229@gmail.com</span></span>
-          <span class="text-lg text-stone-400">›</span>
-        </a>
-      </div>
-    </section>
-
-      </div>
+    <details class="profile-dropdown gm-card">
+      <summary class="profile-dropdown-summary"><span class="flex items-center gap-3"><span class="profile-section-icon">ℹ️</span><span><strong class="block text-sm font-extrabold">More from GoMazee</strong><span class="block text-[11px] text-stone-500">About, join and contact</span></span></span><span class="dropdown-chevron">⌄</span></summary>
+      <div class="profile-dropdown-content"><section class="space-y-3 pt-3"><p class="text-xs text-stone-500">Get involved, learn about us or reach our team.</p>
+        <a href="about.html" class="gm-card flex items-center gap-4 p-4"><span class="text-2xl">📖</span><span class="flex-1"><strong class="block text-sm">About Us</strong><span class="text-xs text-stone-500">Our mission, story and co-founders.</span></span>›</a>
+        <a href="mailto:bdduworkshop1229@gmail.com?subject=Join%20the%20GoMazee%20team" class="gm-card flex items-center gap-4 p-4"><span class="text-2xl">🤝</span><span class="flex-1"><strong class="block text-sm">Join Us</strong><span class="text-xs text-stone-500">Collaborate, volunteer or help grow GoMazee.</span></span>›</a>
+        <a href="mailto:bdduworkshop1229@gmail.com?subject=Hello%20GoMazee" class="gm-card flex items-center gap-4 p-4"><span class="text-2xl">✉️</span><span class="flex-1"><strong class="block text-sm">Contact Us</strong><span class="text-xs text-stone-500">bdduworkshop1229@gmail.com</span></span>›</a>
+      </section></div>
     </details>
     <footer class="pb-5 text-center text-[11px] text-stone-400">© 2027 GoMazee · Discover local food, one spot at a time.</footer>
   </main>
-
   <script>
   (() => {
     const $ = id => document.getElementById(id);
@@ -325,7 +254,5 @@
     document.addEventListener('DOMContentLoaded', init);
   })();
   </script>
-  <script src="top-nav.js"></script>
-<script src="bottom-nav.js"></script>
-</body>
-</html>
+<script src="top-nav.js"></script><script src="bottom-nav.js"></script>
+</body></html>
