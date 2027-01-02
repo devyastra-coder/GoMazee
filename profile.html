@@ -157,21 +157,25 @@
     }
 
     async function loadMazeeRewards(user) {
-      const { data: profile, error } = await supabaseClient.from('user_profiles').select('points,display_name').eq('user_id',user.id).maybeSingle();
-      if (error) throw error;
-      const { data: earned, error: badgeError } = await supabaseClient.from('user_badges').select('badge_id,badge_definitions(name,description,icon,points_required)').eq('user_id',user.id);
-      if (badgeError) throw badgeError;
-      const badges = (earned || []).map(row => row.badge_definitions).filter(Boolean);
-      renderMazeeProgress(profile?.points || 0, badges);
-      await loadAchievements(user, earned || []);
+      const [profileResult, earnedResult, catalogResult] = await Promise.all([
+        supabaseClient.from('user_profiles').select('points,display_name').eq('user_id',user.id).maybeSingle(),
+        supabaseClient.from('user_badges').select('badge_id').eq('user_id',user.id),
+        supabaseClient.from('badge_definitions').select('id,name,description,icon,points_required').order('points_required',{ascending:true})
+      ]);
+      if (profileResult.error) throw profileResult.error;
+      if (earnedResult.error) throw earnedResult.error;
+      if (catalogResult.error) throw catalogResult.error;
+      const earnedRows = earnedResult.data || [];
+      const catalog = catalogResult.data || [];
+      const earnedIds = new Set(earnedRows.map(row => row.badge_id));
+      const badges = catalog.filter(b => earnedIds.has(b.id));
+      renderMazeeProgress(profileResult.data?.points || 0, badges);
+      renderAchievements(catalog, earnedIds);
       await loadProfileLeaderboard(user.id);
     }
 
-    async function loadAchievements(user, earnedRows) {
-      const { data: catalog, error } = await supabaseClient.from('badge_definitions').select('id,name,description,icon,points_required').order('points_required',{ascending:true});
-      if (error) throw error;
-      const earnedIds = new Set(earnedRows.map(row => row.badge_id));
-      $('achievementGrid').innerHTML = (catalog || []).map(b => {
+    function renderAchievements(catalog, earnedIds) {
+      $('achievementGrid').innerHTML = catalog.map(b => {
         const unlocked = earnedIds.has(b.id);
         return '<article class="gm-card p-4 '+(unlocked ? 'border-orange-200 bg-orange-50/50' : 'opacity-65')+'">'+
           '<div class="flex items-start justify-between gap-2"><span class="text-3xl">'+esc(b.icon)+'</span><span class="text-[9px] font-black uppercase '+(unlocked ? 'text-orange-700' : 'text-stone-400')+'">'+(unlocked ? 'Unlocked ✓' : 'Locked')+'</span></div>'+
