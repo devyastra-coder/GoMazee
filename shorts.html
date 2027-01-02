@@ -74,35 +74,34 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
    const [profiles,spots,likes,comments,following]=await Promise.all([
      client.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id',ids),
      spotIds.length?client.from('spots').select('id,spot_name,area').in('id',spotIds):Promise.resolve({data:[]}),
-     currentUser?client.from('short_likes').select('short_id').eq('user_id',currentUser.id).in('short_id',shortIds):Promise.resolve({data:[]}),
+     currentUser?client.from('short_likes').select('short_id,user_id').in('short_id',shortIds):Promise.resolve({data:[]}),
      client.from('short_comments').select('short_id').in('short_id',shortIds),
      currentUser?client.from('user_follows').select('following_id').eq('follower_id',currentUser.id).in('following_id',ids):Promise.resolve({data:[]})
    ]);
    const pm=Object.fromEntries((profiles.data||[]).map(x=>[x.user_id,x])), sm=Object.fromEntries((spots.data||[]).map(x=>[x.id,x]));
-   const liked=new Set((likes.data||[]).map(x=>x.short_id)), counts={};(comments.data||[]).forEach(x=>counts[x.short_id]=(counts[x.short_id]||0)+1);
+   const liked=new Set((likes.data||[]).filter(x=>x.user_id===currentUser?.id).map(x=>x.short_id)), likeCounts={};(likes.data||[]).forEach(x=>likeCounts[x.short_id]=(likeCounts[x.short_id]||0)+1); const counts={};(comments.data||[]).forEach(x=>counts[x.short_id]=(counts[x.short_id]||0)+1);
    const follows=new Set((following.data||[]).map(x=>x.following_id));
    feed.innerHTML=shorts.map(s=>{
      const p=pm[s.user_id]||{},spot=sm[s.spot_id],name=p.display_name||'Food explorer';
-     return '<article class="short-card" data-short="'+s.id+'"><video src="'+esc(s.video_url)+'" playsinline muted loop preload="metadata"></video><div class="short-shade"></div><div class="short-meta"><div class="creator">'+esc(name)+'</div><div class="caption">'+esc(s.caption)+'</div>'+(spot?'<a class="spot" href="spot.html?id='+encodeURIComponent(spot.id)+'">📍 '+esc(spot.spot_name)+(spot.area?' · '+esc(spot.area):'')+'</a>':'')+'</div><div class="short-actions"><button class="action-btn '+(liked.has(s.id)?'active':'')+'" data-like="'+s.id+'" aria-label="Like">♥</button><span class="action-count">'+(liked.has(s.id)?'Liked':'Like')+'</span><button class="action-btn" data-comments="'+s.id+'" aria-label="Comments">💬</button><span class="action-count">'+(counts[s.id]||0)+'</span><button class="action-btn" data-follow="'+s.user_id+'" '+(s.user_id===currentUser?.id?'disabled':'')+' aria-label="Follow creator">'+(follows.has(s.user_id)?'✓':'＋')+'</button><span class="action-count">'+(follows.has(s.user_id)?'Following':'Follow')+'</span><button class="action-btn" data-report="'+s.id+'" aria-label="Report">⚑</button><span class="action-count">Report</span><span class="action-count">▶ '+(s.views_count||0)+' views</span></div></article>';
+     return '<article class="short-card" data-short="'+s.id+'"><video src="'+esc(s.video_url)+'" playsinline muted loop preload="metadata"></video><div class="short-shade"></div><div class="short-meta"><div class="creator">'+esc(name)+'</div><div class="caption">'+esc(s.caption)+'</div>'+(spot?'<a class="spot" href="spot.html?id='+encodeURIComponent(spot.id)+'">📍 '+esc(spot.spot_name)+(spot.area?' · '+esc(spot.area):'')+'</a>':'')+'</div><div class="short-actions"><button class="action-btn '+(liked.has(s.id)?'active':'')+'" data-like="'+s.id+'" aria-label="Like">♥</button><span class="action-count">'+(likeCounts[s.id]||0)+'</span><button class="action-btn" data-comments="'+s.id+'" aria-label="Comments">💬</button><span class="action-count">'+(counts[s.id]||0)+'</span><button class="action-btn" data-follow="'+s.user_id+'" '+(s.user_id===currentUser?.id?'disabled':'')+' aria-label="Follow creator">'+(follows.has(s.user_id)?'✓':'＋')+'</button><span class="action-count">'+(follows.has(s.user_id)?'Following':'Follow')+'</span><button class="action-btn" data-report="'+s.id+'" aria-label="Report">⚑</button><span class="action-count">Report</span><span class="action-count">▶ '+(s.views_count||0)+' views</span></div></article>';
    }).join('');
-   setupPlayback();recordViews();
+   setupPlayback();
  }
  function setupPlayback(){
    const cards=[...feed.querySelectorAll('.short-card')];
-   if(!('IntersectionObserver' in window)){cards.forEach(c=>c.querySelector('video').play().catch(()=>{}));return;}
+   if(!('IntersectionObserver' in window)){cards.forEach(c=>{c.querySelector('video').play().catch(()=>{});recordView(c.dataset.short,c)});return;}
    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
      const v=entry.target.querySelector('video');
-     if(entry.isIntersecting&&entry.intersectionRatio>.65){v.play().catch(()=>{});entry.target.dataset.seen='1';}
+     if(entry.isIntersecting&&entry.intersectionRatio>.65){v.play().catch(()=>{});entry.target.dataset.seen='1';recordView(entry.target.dataset.short,entry.target);}
      else v.pause();
    }),{root:feed,threshold:[.2,.65,.9]});
    cards.forEach(c=>observer.observe(c));
  }
- async function recordViews(){
-   if(!currentUser)return;
-   for(const c of feed.querySelectorAll('.short-card'))if(!c.dataset.viewRecorded){
-     c.dataset.viewRecorded='1';
-     await client.from('short_views').insert({short_id:c.dataset.short,user_id:currentUser.id}).then(({error})=>{if(error&&error.code!=='23505')console.warn(error)});
-   }
+ async function recordView(shortId,card){
+   if(!currentUser||card.dataset.viewRecorded)return;
+   card.dataset.viewRecorded='1';
+   const {error}=await client.from('short_views').insert({short_id:shortId,user_id:currentUser.id});
+   if(error&&error.code!=='23505')console.warn('Could not record Short view:',error);
  }
  feed.addEventListener('click',async e=>{
    const like=e.target.closest('[data-like]');if(like){if(!currentUser){location.href='login.html';return;}const id=like.dataset.like,already=like.classList.contains('active');const res=already?await client.from('short_likes').delete().eq('short_id',id).eq('user_id',currentUser.id):await client.from('short_likes').insert({short_id:id,user_id:currentUser.id});if(!res.error){like.classList.toggle('active',!already);like.nextElementSibling.textContent=already?'Like':'Liked';}return;}
