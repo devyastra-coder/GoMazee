@@ -208,6 +208,31 @@
       }
     }
 
+    function buildFoodTags(category, spotName, menuItems) {
+      const text = [category, spotName, menuItems].join(' ').toLowerCase();
+      const rules = [
+        [/momo|dumpling/,'Momos','Dumplings','Street Food'],
+        [/samosa|kachori/,'Samosa & Kachori','Indian Snacks','Street Food'],
+        [/roll|wrap|shawarma/,'Sandwiches & Rolls','Rolls','Street Food'],
+        [/vada.?pav|pav.?bhaji/,'Vada Pav & Pav Bhaji','Indian Snacks','Street Food'],
+        [/gulab.?jamun|sweet|mithai|peda|rabri|malpua/,'Gulab Jamun & Sweets','Indian Sweets','Desserts'],
+        [/gupchup|golgappa|pani.?puri|chaat|bhel|moongodi/,'Chaat & Golgappa','Indian Street Food','Snacks'],
+        [/ice.?cream|kulfi|ice gola/,'Ice Cream & Kulfi','Desserts'],
+        [/waffle|pancake/,'Waffles & Pancakes','Desserts'],
+        [/jalebi|halwa/,'Jalebi & Halwa','Indian Sweets','Desserts'],
+        [/dosa|idli|uttapam|south indian/,'Dosa & Idli','South Indian','Breakfast'],
+        [/paratha|kulcha/,'Paratha & Kulcha','North Indian'],
+        [/pakora|pakoda|namkeen/,'Pakora & Namkeen','Indian Snacks'],
+        [/biryani|pulao|rice/,'Biryani & Rice','Indian Meals'],
+        [/sandwich/,'Sandwiches & Rolls','Fast Food'],
+        [/burger|pizza|fries|fast food/,'Fast Food','Snacks'],
+        [/tea|chai|breakfast|poha/,'Tea & Breakfast','Snacks'],
+        [/juice|shake|lassi|coffee/,'Drinks & Beverages']
+      ];
+      const matched = rules.filter(rule => rule[0].test(text)).flatMap(rule => rule.slice(1));
+      return [...new Set([...matched, 'Street Food'])];
+    }
+
     let lat = null, lng = null, ownerEmail = null, existingImageUrl = null;
     const urlParams = new URLSearchParams(window.location.search);
     const editId = urlParams.get('edit');
@@ -406,6 +431,7 @@
         const spotData = {
           spot_name: document.getElementById('spotName').value.trim(),
           category: finalCategory,
+          tags: buildFoodTags(finalCategory, document.getElementById('spotName').value, document.getElementById('menuInput').value),
           area: finalArea,
           landmark: document.getElementById('landmarkInput').value.trim(),
           menu_items: document.getElementById('menuInput').value.trim(),
