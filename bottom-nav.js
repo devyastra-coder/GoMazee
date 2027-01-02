@@ -111,6 +111,12 @@
       .gm-xp-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:13px;background:#fff1d6;font-size:20px}
       .gm-xp-copy{min-width:0;flex:1}.gm-xp-title{font-size:13px;font-weight:900;line-height:1.2}.gm-xp-description{margin-top:3px;font-size:11px;color:#78716c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .gm-xp-value{font-size:17px;font-weight:950;color:#c2410c;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .gm-xp-toast.gm-xp-top-toast{left:auto;right:14px;top:calc(14px + env(safe-area-inset-top));bottom:auto;width:auto;max-width:min(250px,calc(100vw - 28px));padding:9px 12px;border-radius:14px;gap:8px;transform:translateY(-12px) scale(.96);box-shadow:0 8px 26px rgba(68,36,16,.18)}
+      .gm-xp-toast.gm-xp-top-toast.gm-xp-visible{transform:translateY(0) scale(1)}
+      .gm-xp-toast.gm-xp-top-toast .gm-xp-icon{width:30px;height:30px;border-radius:10px;font-size:16px}
+      .gm-xp-toast.gm-xp-top-toast .gm-xp-title{font-size:12px}
+      .gm-xp-toast.gm-xp-top-toast .gm-xp-description{display:none}
+      .gm-xp-toast.gm-xp-top-toast .gm-xp-value{font-size:14px}
       @media(prefers-reduced-motion:reduce){.gm-xp-toast{transition:none}}
     `;
     document.head.appendChild(toastStyle);
@@ -131,6 +137,23 @@
       requestAnimationFrame(() => requestAnimationFrame(() => toast && toast.classList.add('gm-xp-visible')));
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast && toast.classList.remove('gm-xp-visible'), 4300);
+
+      // A second, compact XP chip appears at the top-right for quick feedback.
+      let cornerToast = document.getElementById('gm-xp-corner-toast');
+      if (!cornerToast) {
+        cornerToast = document.createElement('div');
+        cornerToast.id = 'gm-xp-corner-toast';
+        cornerToast.className = 'gm-xp-toast gm-xp-top-toast';
+        cornerToast.setAttribute('role','status');
+        cornerToast.setAttribute('aria-live','polite');
+        cornerToast.innerHTML = '<span class="gm-xp-icon" aria-hidden="true">⚡</span><span class="gm-xp-copy"><span class="gm-xp-title">XP added</span></span><span class="gm-xp-value"></span>';
+        document.body.appendChild(cornerToast);
+      }
+      cornerToast.querySelector('.gm-xp-value').textContent = '+' + Number(row.points).toLocaleString('en-IN') + ' XP';
+      cornerToast.classList.remove('gm-xp-visible');
+      requestAnimationFrame(() => requestAnimationFrame(() => cornerToast && cornerToast.classList.add('gm-xp-visible')));
+      clearTimeout(cornerToast._hideTimer);
+      cornerToast._hideTimer = setTimeout(() => cornerToast && cornerToast.classList.remove('gm-xp-visible'), 3200);
     }
     try {
       const {data:{user},error:userError} = await db.auth.getUser();
