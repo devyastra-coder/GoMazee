@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GoMazee Shorts — Food Stories</title>
+<title>GoMazee Sizzlers — Food Stories</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -30,12 +30,12 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
 </style>
 </head>
 <body>
-<header class="shorts-head"><a href="index.html">GoMazee <span style="color:#f36b2c">Shorts</span></a><button class="upload-open" id="openUpload">＋ Upload</button></header>
+<header class="shorts-head"><a href="index.html">GoMazee <span style="color:#f36b2c">Sizzlers</span></a><button class="upload-open" id="openUpload">＋ Upload</button></header>
 <script src="top-nav.js"></script>
 <main id="feed" class="feed"><div class="empty"><div class="empty-inner"><h2>Loading food stories…</h2></div></div></main>
 <div class="modal" id="uploadModal" role="dialog" aria-modal="true"><section class="sheet">
-<div class="flex items-center justify-between mb-4"><h2>Share a food Short 🎥</h2><button class="secondary" data-close="uploadModal">✕</button></div>
-<p class="muted">Upload a vertical food video (MP4, WebM or MOV, up to 100 MB). Shorts appear after review.</p>
+<div class="flex items-center justify-between mb-4"><h2>Share a Sizzler 🎥</h2><button class="secondary" data-close="uploadModal">✕</button></div>
+<p class="muted">Upload a vertical food video (MP4, WebM or MOV, up to 100 MB). Sizzlers appear after review.</p>
 <label class="block text-xs font-bold mt-4">VIDEO</label><input id="videoFile" class="field" type="file" accept="video/mp4,video/webm,video/quicktime">
 <label class="block text-xs font-bold mt-3">CAPTION</label><textarea id="caption" class="field" rows="3" maxlength="500" placeholder="What makes this food worth trying?"></textarea>
 <label class="block text-xs font-bold mt-3">LINK A FOOD SPOT (OPTIONAL)</label><select id="spotSelect" class="field"><option value="">Choose a GoMazee spot</option></select>
@@ -68,9 +68,9 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
  }
  async function loadFeed(){
    const {data,error}=await client.from('shorts').select('id,user_id,spot_id,caption,video_url,views_count,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(50);
-   if(error){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Could not load Shorts</h2><p>'+esc(error.message)+'</p></div></div>';return;}
+   if(error){feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Could not load Sizzlers</h2><p>'+esc(error.message)+'</p></div></div>';return;}
    shorts=data||[];
-   if(!shorts.length){feed.innerHTML='<div class="empty"><div class="empty-inner"><div style="font-size:54px">🍜</div><h2>Your food feed starts here.</h2><p>Be the first to share a street-food find, a hidden gem or your favourite bite.</p><button class="upload-open" id="emptyUpload">＋ Upload the first Short</button></div></div>';document.getElementById('emptyUpload').onclick=()=>document.getElementById('openUpload').click();return;}
+   if(!shorts.length){feed.innerHTML='<div class="empty"><div class="empty-inner"><div style="font-size:54px">🍜</div><h2>Your Sizzlers feed starts here.</h2><p>Be the first to share a street-food find, a hidden gem or your favourite bite.</p><button class="upload-open" id="emptyUpload">＋ Upload the first Sizzler</button></div></div>';document.getElementById('emptyUpload').onclick=()=>document.getElementById('openUpload').click();return;}
    const ids=[...new Set(shorts.map(s=>s.user_id))], spotIds=[...new Set(shorts.map(s=>s.spot_id).filter(Boolean))], shortIds=shorts.map(s=>s.id);
    const [profiles,spots,likes,comments,shares,following]=await Promise.all([
      client.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id',ids),
@@ -143,7 +143,7 @@ body{padding-bottom:82px}.shorts-head{height:62px;position:sticky;top:0;z-index:
  async function init(){
    const {data}=await client.auth.getUser();currentUser=data.user||null;await loadFeed();
  }
- init().catch(err=>{feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Shorts could not start</h2><p>'+esc(err.message)+'</p></div></div>'});
+ init().catch(err=>{feed.innerHTML='<div class="empty"><div class="empty-inner"><h2>Sizzlers could not start</h2><p>'+esc(err.message)+'</p></div></div>'});
 })();
 </script>
 <script src="bottom-nav.js"></script>
