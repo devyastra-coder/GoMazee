@@ -105,7 +105,8 @@
 
       <details class="profile-dropdown gm-card">
         <summary class="profile-dropdown-summary"><span class="flex items-center gap-3"><span class="profile-section-icon">🔖</span><span><strong class="block text-sm font-extrabold">Saved gems</strong><span class="block text-[11px] text-stone-500">Your personal must-try list</span></span></span><span class="dropdown-chevron">⌄</span></summary>
-        <div class="profile-dropdown-content"><section class="space-y-3 pt-3"><div class="flex items-center justify-between"><div><h2 class="text-lg font-black">Saved gems</h2><p class="text-xs text-stone-500">Your personal must-try list</p></div><a href="explore.html?saved=1" class="text-xs font-extrabold text-orange-700">See all ↗</a></div><div id="savedSpots" class="space-y-3"></div></section></div>
+        <div class="profile-dropdown-content"><section class="space-y-3 pt-3"><div class="flex items-center justify-between"><div><h2 class="text-lg font-black">Saved gems</h2><p class="text-xs text-stone-500">Your personal must-try list</p></div><a href="explore.html?saved=1" class="text-xs font-extrabold text-orange-700">See all ↗</a></div><div id="savedSpots" class="space-y-3"></div>
+          <div class="border-t border-stone-100 pt-4 mt-4"><div class="flex items-center justify-between mb-3"><div><h3 class="text-base font-black">Saved Sizzlers</h3><p class="text-xs text-stone-500">Food stories you bookmarked</p></div><a href="shorts.html" class="text-xs font-extrabold text-orange-700">Explore ↗</a></div><div id="savedShorts" class="grid grid-cols-3 gap-2"></div></div></section></div>
       </details>
       <p class="pb-2 text-center text-[11px] text-stone-400">Made for food lovers, by food lovers. ❤️</p>
     </div>
@@ -251,6 +252,19 @@
           $('savedCount').textContent = saved.length;
           $('savedSpots').innerHTML = saved.length ? saved.map(s => spotCard(s, false)).join('') :
             '<div class="gm-card p-5 text-center text-sm text-stone-500">Your saved list is empty. Explore and bookmark a few gems!</div>';
+        }
+        const { data: savedShortRows, error: savedShortError } = await supabaseClient.from('short_saves').select('short_id,created_at').eq('user_id', user.id).order('created_at',{ascending:false}).limit(100);
+        if (savedShortError) throw savedShortError;
+        const savedShortIds = (savedShortRows || []).map(x => x.short_id);
+        if (savedShortIds.length) {
+          const { data: savedShortData, error: savedShortsError } = await supabaseClient.from('shorts').select('id,post_type,image_url,video_url,caption').in('id', savedShortIds).eq('status','approved');
+          if (savedShortsError) throw savedShortsError;
+          const shortMap = Object.fromEntries((savedShortData || []).map(x => [x.id,x]));
+          const savedShorts = savedShortIds.map(id => shortMap[id]).filter(Boolean);
+          $('savedShorts').innerHTML = savedShorts.map(x => '<a href="shorts.html" class="relative aspect-square overflow-hidden rounded-xl bg-stone-100 flex items-center justify-center '+(x.post_type==='text'?'bg-stone-800 text-white p-2 text-center text-xs font-bold':'')+'">'+(x.post_type==='image'?'<img src="'+esc(x.image_url)+'" alt="Saved food story" class="w-full h-full object-cover">':x.post_type==='video'?'<video src="'+esc(x.video_url)+'" muted playsinline preload="metadata" class="w-full h-full object-cover"></video>':'<span>'+esc(x.caption||'Food story')+'</span>')+'</a>').join('') || '<div class="col-span-3 rounded-xl bg-stone-50 p-5 text-center text-xs text-stone-500">No saved Sizzlers yet. Bookmark a story to keep it here.</div>';
+          $('savedCount').textContent = Number($('savedCount').textContent||0) + savedShorts.length;
+        } else {
+          $('savedShorts').innerHTML = '<div class="col-span-3 rounded-xl bg-stone-50 p-5 text-center text-xs text-stone-500">No saved Sizzlers yet. Bookmark a story to keep it here.</div>';
         }
         $('logout').addEventListener('click', async () => {
           $('logout').disabled = true;
