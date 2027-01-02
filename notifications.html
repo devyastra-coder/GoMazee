@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notifications · GoMazee</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffaf6;color:#241b16;font-family:system-ui,-apple-system,sans-serif;padding-bottom:110px}
+header{position:sticky;top:0;z-index:5;background:#fffaf6ee;backdrop-filter:blur(14px);border-bottom:1px solid #f0e5dc;padding:18px 16px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:23px;font-weight:950}.sub{font-size:12px;color:#8b7c71;margin-top:2px}
+button{cursor:pointer}.mark{border:0;background:#fff0e6;color:#c2410c;border-radius:999px;padding:9px 12px;font-size:12px;font-weight:850}
+main{max-width:650px;margin:auto;padding:12px}.notice{display:flex;align-items:flex-start;gap:12px;padding:15px 12px;border-bottom:1px solid #f0e9e3;text-decoration:none;color:inherit;border-radius:14px}.notice.unread{background:#fff1e7}.avatar{width:42px;height:42px;border-radius:50%;background:#ffeadb;color:#b54716;display:grid;place-items:center;font-weight:900;flex:none;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.symbol{font-size:20px}.body{flex:1;min-width:0}.message{font-size:14px;line-height:1.45}.message b{font-weight:900}.time{font-size:11px;color:#92857b;margin-top:5px}.dot{width:8px;height:8px;border-radius:50%;background:#f36b2c;margin:7px 2px 0;flex:none}.empty{padding:65px 20px;text-align:center;color:#85766b}.empty strong{display:block;color:#2c211b;font-size:19px;margin-bottom:7px}.back{font-size:13px;font-weight:800;color:#c2410c;text-decoration:none}
+</style>
+</head>
+<body>
+<header><div><a class="back" href="shorts.html">← Sizzlers</a><h1>Notifications</h1><div class="sub">Your GoMazee activity, all in one place.</div></div><button class="mark" id="markAll">Mark all read</button></header>
+<main id="notificationList"><div class="empty">Loading notifications…</div></main>
+<script>
+(() => {
+ const db=window.supabaseClient, list=document.getElementById('notificationList'), mark=document.getElementById('markAll');
+ let me=null, notifications=[];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const icons={follow:'＋',like:'♥',comment:'▤',reply:'↳',badge:'🏅'};
+ const ago=value=>{const d=Math.max(0,Date.now()-new Date(value).getTime()),m=Math.floor(d/60000);if(m<1)return 'Just now';if(m<60)return m+'m ago';const h=Math.floor(m/60);if(h<24)return h+'h ago';const days=Math.floor(h/24);return days<7?days+'d ago':new Date(value).toLocaleDateString();};
+ function target(n){if(n.notification_type==='follow'&&n.actor_id)return 'creator.html?id='+encodeURIComponent(n.actor_id);if(n.entity_id)return 'shorts.html?short='+encodeURIComponent(n.entity_id);return 'profile.html';}
+ function render(){
+  if(!notifications.length){list.innerHTML='<div class="empty"><strong>You’re all caught up! ✨</strong>New followers, likes, comments, replies and badges will appear here.</div>';return;}
+  list.innerHTML=notifications.map(n=>{
+   const p=n.actor_id?profiles[n.actor_id]:null, name=p?.display_name||'A GoMazee foodie';
+   const avatar=p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((name[0]||'G').toUpperCase());
+   const badge=n.notification_type==='badge';
+   return '<a class="notice '+(!n.is_read?'unread':'')+'" href="'+esc(target(n))+'" data-notice="'+esc(n.id)+'"><div class="avatar">'+(badge?'<span class="symbol">🏅</span>':avatar)+'</div><div class="body"><div class="message">'+(badge?'<b>GoMazee</b> '+esc(n.message):'<b>'+esc(name)+'</b> '+esc(n.message))+'</div><div class="time">'+ago(n.created_at)+'</div></div>'+(!n.is_read?'<span class="dot"></span>':'')+'</a>';
+  }).join('');
+  list.querySelectorAll('[data-notice]').forEach(a=>a.addEventListener('click',async e=>{
+   const n=notifications.find(x=>x.id===a.dataset.notice);if(n&&!n.is_read){await db.from('user_notifications').update({is_read:true}).eq('id',n.id);n.is_read=true;}
+  }));
+ }
+ let profiles={};
+ async function load(){
+  if(!db){list.innerHTML='<div class="empty">Could not connect to GoMazee. Refresh to try again.</div>';return;}
+  const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='login.html';return;}me=data.user;
+  const {data:rows,error:err}=await db.from('user_notifications').select('id,actor_id,notification_type,entity_id,message,is_read,created_at').eq('recipient_id',me.id).order('created_at',{ascending:false}).limit(100);
+  if(err){list.innerHTML='<div class="empty">Could not load notifications: '+esc(err.message)+'</div>';return;}
+  notifications=rows||[];
+  const ids=[...new Set(notifications.map(n=>n.actor_id).filter(Boolean))];
+  if(ids.length){const {data:people}=await db.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id',ids);(people||[]).forEach(p=>profiles[p.user_id]=p);}
+  render();
+ }
+ mark.addEventListener('click',async()=>{if(!me)return;const {error}=await db.from('user_notifications').update({is_read:true}).eq('recipient_id',me.id).eq('is_read',false);if(error){alert(error.message);return;}notifications.forEach(n=>n.is_read=true);render();});
+ load();
+})();
+</script>
+<script src="bottom-nav.js"></script>
+</body></html>
